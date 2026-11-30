@@ -1,0 +1,60 @@
+<section class="lp-section lp-soft-section">
+  <div class="lp-container">
+    <div class="grid lg:grid-cols-12 gap-10 lg:gap-16">
+      <div class="lg:col-span-5">
+        <span class="lp-kicker">Para quién es</span>
+        <h2 class="lp-h2 mt-4 text-[var(--lp-ink)]">
+          Para negocios que compran hoy y pagan durante el mes
+        </h2>
+        <p class="lp-lead mt-5">
+          Si tu operación depende de proveedores recurrentes, pedidos a crédito y abonos con
+          distintos métodos, necesitas una versión confiable de cada cuenta.
+        </p>
+
+        <div class="mt-8 rounded-2xl border border-[var(--lp-line)] bg-[var(--lp-surface)] p-5">
+          <p class="text-[0.65rem] font-bold uppercase tracking-[0.13em] text-[var(--lp-muted)]">
+            Lo que cambia
+          </p>
+          <div class="mt-4 space-y-4">
+            @for (benefit of config.benefits; track benefit.title) {
+              <div class="flex items-start gap-3">
+                <span class="grid place-items-center h-8 w-8 rounded-lg bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400">
+                  <i [class]="benefit.icon + ' text-xs'"></i>
+                </span>
+                <div>
+                  <p class="text-sm font-bold text-[var(--lp-ink)]">{{ benefit.title }}</p>
+                  <p class="mt-0.5 text-xs leading-5 text-[var(--lp-muted)]">{{ benefit.description }}</p>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-7">
+        <div class="grid sm:grid-cols-2 gap-3">
+          @for (segment of config.segments; track segment.title; let i = $index) {
+            <article class="group rounded-xl border border-[var(--lp-line)] bg-[var(--lp-surface)] p-5 transition-all hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-lg hover:shadow-slate-900/5 dark:hover:border-blue-400/20">
+              <div class="flex items-center justify-between">
+                <span class="grid place-items-center h-9 w-9 rounded-lg bg-blue-50 text-[var(--lp-blue)] dark:bg-blue-500/10">
+                  <i [class]="segment.icon + ' text-sm'"></i>
+                </span>
+                <span class="lp-num text-[var(--lp-muted)] opacity-25">0{{ i + 1 }}</span>
+              </div>
+              <h3 class="mt-4 text-sm font-bold text-[var(--lp-ink)]">{{ segment.title }}</h3>
+              <p class="mt-1.5 text-xs leading-5 text-[var(--lp-muted)]">{{ segment.description }}</p>
+            </article>
+          }
+        </div>
+
+        <div class="mt-4 flex items-center gap-3 rounded-xl border border-dashed border-[var(--lp-line)] px-5 py-4">
+          <i class="pi pi-info-circle text-sm text-[var(--lp-blue)]"></i>
+          <p class="text-xs leading-5 text-[var(--lp-muted)]">
+            La plataforma se adapta al flujo de cuentas por pagar. No sustituye inventario,
+            facturación fiscal ni sistemas contables.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,175 @@
+<div class="ms-stage" aria-hidden="true">
+  <div class="ms-frame">
+    <div class="ms-chrome">
+      <div class="ms-dots">
+        <span class="ms-dot bg-red-400"></span>
+        <span class="ms-dot bg-yellow-400"></span>
+        <span class="ms-dot bg-green-400"></span>
+      </div>
+      <div class="ms-url">
+        <i class="pi pi-lock"></i>
+        <span>app.gestionpagos.com/resumen</span>
+      </div>
+      <span class="ms-demo">Datos de ejemplo</span>
+    </div>
+
+    <div class="ms-app">
+      <aside class="ms-sidebar">
+        <div class="ms-brand">
+          <span class="ms-brand-mark"><i class="pi pi-wallet"></i></span>
+          <span>Gestión de Pagos</span>
+        </div>
+
+        <nav class="ms-menu">
+          <span class="ms-menu-item is-active"><i class="pi pi-th-large"></i> Resumen</span>
+          <span class="ms-menu-item"><i class="pi pi-users"></i> Proveedores</span>
+          <span class="ms-menu-item"><i class="pi pi-wallet"></i> Pagos</span>
+          <span class="ms-menu-item"><i class="pi pi-file-edit"></i> Deudas</span>
+          <span class="ms-menu-item"><i class="pi pi-chart-bar"></i> Reportes</span>
+          <span class="ms-menu-item"><i class="pi pi-calculator"></i> Caja</span>
+        </nav>
+
+        <div class="ms-user">
+          <span class="ms-avatar">JP</span>
+          <div>
+            <p>Juan Pérez</p>
+            <span>Supervisor</span>
+          </div>
+        </div>
+      </aside>
+
+      <div class="ms-main">
+        <header class="ms-topbar">
+          <div>
+            <h2>Resumen de cuenta por pagar</h2>
+            <p>Jueves, 12 de noviembre</p>
+          </div>
+          <div class="ms-actions">
+            <span class="ms-icon-btn"><i class="pi pi-bell"></i><b></b></span>
+            <span class="ms-avatar">JP</span>
+          </div>
+        </header>
+
+        <div class="ms-content">
+          <div class="ms-kpis">
+            <div class="ms-kpi ms-kpi-debt">
+              <div class="ms-kpi-head">
+                <span>Saldo pendiente</span>
+                <i class="pi pi-arrow-up-right"></i>
+              </div>
+              <strong>{{ formatUsd(debt()) }}</strong>
+              <div class="ms-kpi-foot">
+                <span class="ms-trend"><i class="pi pi-arrow-down"></i> 8,4%</span>
+                <span>vs. mes anterior</span>
+              </div>
+              <div class="ms-bars">
+                <span style="height: 42%"></span>
+                <span style="height: 64%"></span>
+                <span style="height: 51%"></span>
+                <span style="height: 78%"></span>
+                <span style="height: 58%"></span>
+                <span style="height: 88%"></span>
+                <span style="height: 72%"></span>
+              </div>
+            </div>
+
+            <div class="ms-kpi">
+              <div class="ms-kpi-head">
+                <span>Saldo a favor</span>
+                <span class="ms-mini-icon mint"><i class="pi pi-wallet"></i></span>
+              </div>
+              <strong>$320,00</strong>
+              <p>Disponible para aplicar</p>
+            </div>
+
+            <div class="ms-kpi">
+              <div class="ms-kpi-head">
+                <span>Pagos del mes</span>
+                <span class="ms-mini-icon blue"><i class="pi pi-check"></i></span>
+              </div>
+              <strong>{{ processed() }}</strong>
+              <p>{{ suppliers() }} proveedores activos</p>
+            </div>
+          </div>
+
+          <div class="ms-panel">
+            <div class="ms-panel-head">
+              <div>
+                <h3>Proveedores con saldo pendiente</h3>
+                <p>Prioridad según fecha de vencimiento</p>
+              </div>
+              <span class="ms-link">Ver todos <i class="pi pi-arrow-right"></i></span>
+            </div>
+
+            <div class="ms-table">
+              <div class="ms-table-head">
+                <span>Proveedor</span>
+                <span>Vence</span>
+                <span>Estado</span>
+                <span>Saldo</span>
+              </div>
+
+              <div class="ms-row">
+                <div class="ms-provider">
+                  <span class="ms-logo blue">DS</span>
+                  <div>
+                    <strong>Distribuidora El Sol</strong>
+                    <span>J-12345678-9</span>
+                  </div>
+                </div>
+                <span>15 nov</span>
+                <span class="ms-status danger">Por vencer</span>
+                <strong>$12.450,00</strong>
+              </div>
+
+              <div class="ms-row">
+                <div class="ms-provider">
+                  <span class="ms-logo amber">FC</span>
+                  <div>
+                    <strong>Ferretería Central</strong>
+                    <span>J-98765432-1</span>
+                  </div>
+                </div>
+                <span>22 nov</span>
+                <span class="ms-status warning">Pendiente</span>
+                <strong>$3.820,00</strong>
+              </div>
+
+              <div class="ms-row">
+                <div class="ms-provider">
+                  <span class="ms-logo mint">SA</span>
+                  <div>
+                    <strong>Suministros ABC</strong>
+                    <span>J-45678912-3</span>
+                  </div>
+                </div>
+                <span>30 nov</span>
+                <span class="ms-status ok">Al día</span>
+                <strong>$1.240,00</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ms-payment">
+    <div class="ms-payment-icon"><i class="pi pi-check"></i></div>
+    <div class="ms-payment-body">
+      <div class="ms-payment-top">
+        <span>Pago registrado</span>
+        <span class="ms-pay-badge">Zelle</span>
+      </div>
+      <strong>$1.250,00</strong>
+      <p>Distribuidora El Sol · hace un momento</p>
+      <div class="ms-receipt"><i class="pi pi-paperclip"></i> Comprobante adjunto</div>
+    </div>
+  </div>
+
+  <div class="ms-rate">
+    <i class="pi pi-refresh"></i>
+    <span>Tasa BCV</span>
+    <strong>Bs 40,00</strong>
+  </div>
+</div>

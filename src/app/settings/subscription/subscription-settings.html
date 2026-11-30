@@ -1,0 +1,199 @@
+<app-app-header title="Suscripción" subtitle="Estado de pago y comprobantes de tu organización" />
+
+<app-page-container>
+  @if (loading()) {
+    <div class="flex items-center justify-center py-16 text-gray-500 dark:text-slate-400">
+      <i class="pi pi-spin pi-spinner mr-2"></i> Cargando suscripción...
+    </div>
+  } @else if (data(); as sub) {
+    <div class="space-y-5">
+      <div class="bg-white dark:bg-slate-900 rounded-lg border border-gray-200 dark:border-slate-700 p-5">
+        <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
+          <div>
+            <p class="text-xs uppercase tracking-wide text-gray-500 dark:text-slate-400">Estado actual</p>
+            <div class="flex items-center gap-3 mt-2">
+              <p-tag
+                [value]="statusLabel(sub.resumen.estadoSemaforo)"
+                [severity]="statusSeverity(sub.resumen.estadoSemaforo)" />
+              @if (sub.resumen.diasParaVencimiento !== null) {
+                <span class="text-sm text-gray-500 dark:text-slate-400">
+                  {{ sub.resumen.diasParaVencimiento >= 0 ? 'Faltan' : 'Vencida hace' }}
+                  {{ sub.resumen.diasParaVencimiento >= 0 ? sub.resumen.diasParaVencimiento : (sub.resumen.diasParaVencimiento * -1) }}
+                  día(s)
+                </span>
+              }
+            </div>
+            <p class="text-sm text-gray-600 dark:text-slate-300 mt-3">
+              Próximo pago:
+              <strong>{{ sub.resumen.fechaProximoPago ? (sub.resumen.fechaProximoPago | date:'dd/MM/yyyy') : 'Sin configurar' }}</strong>
+              · Monto: <strong>${{ sub.resumen.monto | number:'1.2-2' }} USD</strong>
+              @if (montoBs !== null) {
+                <strong> / Bs. {{ montoBs | number:'1.2-2' }}</strong>
+                <span class="text-xs text-gray-500">(tasa {{ tasaCambioBs | number:'1.2-4' }})</span>
+              }
+            </p>
+            <p class="text-xs text-gray-500 dark:text-slate-400 mt-1">
+              Días de gracia: {{ sub.resumen.diasGracia }} · Aviso previo: {{ sub.resumen.diasAviso }} días
+            </p>
+          </div>
+          <p-button
+            label="Subir comprobante"
+            icon="pi pi-upload"
+            [disabled]="sub.resumen.pagoPendiente || !metodosPago.length"
+            (onClick)="openUpload()" />
+        </div>
+
+        @if (sub.resumen.pagoPendiente) {
+          <div class="mt-4 rounded-lg border border-blue-100 bg-blue-50 p-3 text-sm text-blue-800">
+            Tienes un comprobante pendiente de validación. La plataforma lo revisará pronto.
+          </div>
+        }
+        @if (sub.resumen.acceso === 'SOLO_LECTURA') {
+          <div class="mt-4 rounded-lg border border-red-100 bg-red-50 p-3 text-sm text-red-800">
+            La suscripción está vencida. Puedes consultar la información, pero las operaciones están
+            bloqueadas hasta que se apruebe un pago.
+          </div>
+        }
+        @if (!metodosPago.length) {
+          <div class="mt-4 rounded-lg border border-amber-100 bg-amber-50 p-3 text-sm text-amber-800">
+            La plataforma aún no configuró métodos de pago. Contacta al administrador para habilitarlos.
+          </div>
+        }
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 rounded-lg border border-gray-200 dark:border-slate-700 p-4">
+        <p class="text-sm font-semibold text-gray-900 dark:text-slate-100 mb-3">Historial de pagos</p>
+        <p-table [value]="sub.pagos" responsiveLayout="scroll">
+          <ng-template pTemplate="header">
+            <tr>
+              <th>Fecha pago</th>
+              <th class="text-right">Monto USD</th>
+              <th class="text-right">Monto Bs</th>
+              <th>Método</th>
+              <th>Referencia</th>
+              <th>Comprobantes</th>
+              <th class="text-center">Estado</th>
+              <th>Revisión</th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-payment>
+            <tr>
+              <td>{{ payment.fechaPago | date:'dd/MM/yyyy' }}</td>
+              <td class="text-right">${{ payment.monto | number:'1.2-2' }}</td>
+              <td class="text-right">{{ payment.montoBs !== null ? (payment.montoBs | number:'1.2-2') : '-' }}</td>
+              <td>{{ payment.metodo }}</td>
+              <td class="text-gray-600 dark:text-slate-300">{{ payment.referencia || '-' }}</td>
+              <td>
+                @if (payment.comprobantes?.length) {
+                  @for (url of payment.comprobantes; track url; let i = $index) {
+                    <a [href]="url" target="_blank" rel="noopener" class="text-primary text-xs underline mr-2">
+                      Archivo {{ i + 1 }}
+                    </a>
+                  }
+                } @else {
+                  <span class="text-xs text-gray-400">Sin archivo</span>
+                }
+              </td>
+              <td class="text-center">
+                <p-tag [value]="payment.estado" [severity]="paymentSeverity(payment.estado)" />
+                @if (payment.motivoRechazo) {
+                  <span class="block text-xs text-red-600 mt-1">{{ payment.motivoRechazo }}</span>
+                }
+              </td>
+              <td class="text-xs text-gray-500 dark:text-slate-400">
+                @if (payment.revisadoAt) {
+                  {{ payment.revisadoAt | date:'dd/MM/yyyy HH:mm' }}
+                  @if (payment.revisadoPorUser) {
+                    · {{ payment.revisadoPorUser.nombre }}
+                  }
+                } @else {
+                  Pendiente
+                }
+              </td>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="emptymessage">
+            <tr><td colspan="8" class="text-center text-gray-500 dark:text-slate-400 py-8">Aún no hay pagos registrados.</td></tr>
+          </ng-template>
+        </p-table>
+      </div>
+    </div>
+  }
+</app-page-container>
+
+<p-dialog
+  header="Subir comprobante de pago"
+  [(visible)]="uploadVisible"
+  [modal]="true"
+  [style]="{ width: '560px', maxWidth: '95vw' }">
+  <div class="space-y-4 pt-2">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+      <div>
+        <label class="block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1">Monto USD</label>
+        <input pInputText type="number" class="w-full bg-gray-100 dark:bg-slate-800" [value]="form.monto" disabled />
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1">Monto Bs</label>
+        <input pInputText type="text" class="w-full bg-gray-100 dark:bg-slate-800" [value]="montoBs !== null ? (montoBs | number:'1.2-2') : 'Tasa no configurada'" disabled />
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1">Fecha de pago *</label>
+        <input pInputText type="date" class="w-full" [(ngModel)]="form.fechaPago" />
+      </div>
+    </div>
+    <div>
+      <label class="block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1">Método</label>
+      <p-select
+        class="w-full"
+        [options]="methodOptions"
+        optionLabel="label"
+        optionValue="value"
+        [(ngModel)]="form.metodoPagoId"
+        placeholder="Selecciona un método configurado"
+        (onChange)="onMethodChange()" />
+      @if (selectedMethod; as method) {
+        <div class="mt-2 rounded-lg bg-gray-50 border border-gray-200 p-3 text-xs text-gray-600 dark:text-slate-300 space-y-1">
+          <p><strong>{{ tipoLabel(method.tipo) }}</strong></p>
+          @if (method.banco) {
+            <p class="flex items-center gap-2">
+              @if (bankLogo(method.banco); as logo) {
+                <img [src]="logo" [alt]="bankLabel(method.banco)" class="h-5 w-5 object-contain rounded-sm bg-white p-0.5" />
+              }
+              <span>Banco: {{ bankLabel(method.banco) }}</span>
+            </p>
+          }
+          @if (method.cuenta) { <p>Cuenta: {{ method.cuenta }}</p> }
+          @if (method.titular) { <p>Titular: {{ method.titular }}</p> }
+          @if (method.cedula) { <p>Cédula/RIF: {{ method.cedula }}</p> }
+          @if (method.telefono) { <p>Teléfono: {{ method.telefono }}</p> }
+          @if (method.email) { <p>Email: {{ method.email }}</p> }
+          @if (method.instrucciones) { <p>{{ method.instrucciones }}</p> }
+        </div>
+      }
+    </div>
+    <div>
+      <label class="block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1">Referencia</label>
+      <input pInputText class="w-full" [(ngModel)]="form.referencia" placeholder="Número de referencia" />
+    </div>
+    <div>
+      <label class="block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1">Nota</label>
+      <input pInputText class="w-full" [(ngModel)]="form.nota" placeholder="Comentario opcional" />
+    </div>
+    <div>
+      <label class="block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1">Comprobantes (máx. 3) *</label>
+      <input
+        type="file"
+        multiple
+        accept="image/*,application/pdf"
+        class="block w-full text-sm text-gray-700 dark:text-slate-200 border border-gray-300 rounded-md p-2"
+        (change)="onFilesSelected($event)" />
+      @if (selectedFiles.length) {
+        <p class="text-xs text-gray-500 dark:text-slate-400 mt-1">{{ selectedFiles.length }} archivo(s) seleccionado(s)</p>
+      }
+    </div>
+  </div>
+  <ng-template pTemplate="footer">
+    <p-button label="Cancelar" severity="secondary" [text]="true" (onClick)="uploadVisible = false" />
+    <p-button label="Enviar comprobante" icon="pi pi-upload" [loading]="saving()" (onClick)="submit()" />
+  </ng-template>
+</p-dialog>

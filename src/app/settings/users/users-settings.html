@@ -1,0 +1,117 @@
+<app-app-header title="Usuarios" subtitle="Gestiona los usuarios de tu organización" />
+
+<app-page-container>
+  <div class="bg-white dark:bg-slate-900 rounded-lg border border-gray-200 dark:border-slate-700 p-4">
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-4">
+      <div>
+        <p class="text-sm text-gray-500 dark:text-slate-400">
+          Los usuarios que crees aquí solo tendrán acceso a los datos de esta organización.
+        </p>
+      </div>
+      <p-button label="Nuevo usuario" icon="pi pi-user-plus" (onClick)="openCreate()" />
+    </div>
+
+    <p-table [value]="users()" [loading]="loading()" responsiveLayout="scroll">
+      <ng-template pTemplate="header">
+        <tr>
+          <th>Nombre</th>
+          <th>Email</th>
+          <th>Rol</th>
+          <th class="text-center">Estado</th>
+          <th class="text-center">Acciones</th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-user>
+        <tr>
+          <td class="font-medium text-gray-900 dark:text-slate-100">{{ user.nombre }}</td>
+          <td class="text-gray-600 dark:text-slate-300">{{ user.email }}</td>
+          <td>{{ user.rol?.nombre }}</td>
+          <td class="text-center">
+            <p-tag [value]="user.activo ? 'Activo' : 'Inactivo'" [severity]="user.activo ? 'success' : 'danger'" />
+          </td>
+          <td>
+            <div class="flex items-center justify-center gap-1">
+              <p-button
+                icon="pi pi-pencil"
+                [text]="true"
+                severity="secondary"
+                pTooltip="Editar"
+                (onClick)="openEdit(user)" />
+              <p-button
+                icon="pi pi-key"
+                [text]="true"
+                severity="secondary"
+                pTooltip="Restablecer contraseña"
+                (onClick)="resetPassword(user)" />
+              <p-button
+                [icon]="user.activo ? 'pi pi-user-minus' : 'pi pi-user-plus'"
+                [text]="true"
+                [severity]="user.activo ? 'danger' : 'success'"
+                [pTooltip]="user.activo ? 'Desactivar' : 'Activar'"
+                (onClick)="toggleActive(user)" />
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="emptymessage">
+        <tr><td colspan="5" class="text-center text-gray-500 dark:text-slate-400 py-8">No hay usuarios todavía.</td></tr>
+      </ng-template>
+    </p-table>
+  </div>
+</app-page-container>
+
+<p-dialog
+  [header]="editingId() ? 'Editar usuario' : 'Nuevo usuario'"
+  [(visible)]="formVisible"
+  [modal]="true"
+  [style]="{ width: '480px', maxWidth: '95vw' }">
+  <div class="space-y-4 pt-2">
+    <div>
+      <label class="block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1">Nombre *</label>
+      <input pInputText class="w-full" [(ngModel)]="form.nombre" placeholder="Nombre completo" />
+    </div>
+    <div>
+      <label class="block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1">Email *</label>
+      <input pInputText class="w-full" [(ngModel)]="form.email" [readonly]="!!editingId()" placeholder="usuario@empresa.com" />
+    </div>
+    <div>
+      <label class="block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1">Rol</label>
+      <p-select
+        class="w-full"
+        appendTo="body"
+        [options]="roleOptions"
+        optionLabel="label"
+        optionValue="value"
+        [(ngModel)]="form.rolNombre" />
+    </div>
+    @if (!editingId()) {
+      <div>
+        <label class="block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1">Contraseña (opcional)</label>
+        <input pInputText class="w-full" [(ngModel)]="form.password" placeholder="Se genera automáticamente si se deja vacía" />
+      </div>
+    }
+  </div>
+  <ng-template pTemplate="footer">
+    <p-button label="Cancelar" severity="secondary" [text]="true" (onClick)="formVisible = false" />
+    <p-button label="Guardar" icon="pi pi-check" [loading]="saving()" (onClick)="submit()" />
+  </ng-template>
+</p-dialog>
+
+<p-dialog
+  header="Contraseña temporal"
+  [(visible)]="passwordDialogVisible"
+  [modal]="true"
+  [style]="{ width: '460px', maxWidth: '95vw' }">
+  <div class="space-y-3 pt-2">
+    <p class="text-sm text-gray-600 dark:text-slate-300">
+      Comparte esta contraseña con el usuario. No se volverá a mostrar automáticamente.
+    </p>
+    <div class="flex gap-2">
+      <input pInputText class="flex-1 font-mono" [value]="temporaryPassword()" readonly />
+      <p-button icon="pi pi-copy" [text]="true" (onClick)="copy(temporaryPassword())" />
+    </div>
+  </div>
+  <ng-template pTemplate="footer">
+    <p-button label="Cerrar" (onClick)="passwordDialogVisible = false" />
+  </ng-template>
+</p-dialog>

@@ -17,7 +17,7 @@ export const appConfig: ApplicationConfig = {
     provideHttpClient(withInterceptors([authInterceptor])),
     provideAnimations(),
     MessageService,
-    provideAppInitializer(() => inject(BrandingService).init()),
+    provideAppInitializer(() => inject(BrandingService).initPlatform()),
     providePrimeNG({
       theme: {
         preset: BrandPreset,

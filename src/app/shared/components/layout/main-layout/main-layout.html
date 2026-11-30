@@ -3,10 +3,30 @@
   
   <div class="flex-1 flex flex-col min-w-0 overflow-y-auto pb-16 md:pb-0">
     <p-toast />
+    @if (readOnly) {
+      <div class="bg-red-600 text-white px-4 py-2 text-sm flex items-center justify-between gap-3">
+        <span>
+          <i class="pi pi-lock mr-2"></i>
+          La suscripción está vencida. Puedes consultar la información, pero las operaciones están bloqueadas.
+        </span>
+        <button class="underline font-medium" (click)="goToSubscription()">Regularizar pago</button>
+      </div>
+    }
     <router-outlet />
   </div>
   
   <!-- Navegación inferior para mobile -->
   <app-mobile-bottom-nav />
-</div>
 
+  <p-dialog
+    [header]="reminderTitle"
+    [(visible)]="reminderVisible"
+    [modal]="true"
+    [style]="{ width: '460px', maxWidth: '95vw' }">
+    <p class="text-sm text-gray-600 leading-relaxed">{{ reminderMessage }}</p>
+    <ng-template pTemplate="footer">
+      <p-button label="Cerrar" severity="secondary" [text]="true" (onClick)="reminderVisible = false" />
+      <p-button label="Ir a suscripción" icon="pi pi-calendar" (onClick)="goToSubscription()" />
+    </ng-template>
+  </p-dialog>
+</div>

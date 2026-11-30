@@ -1,0 +1,64 @@
+<footer class="lp-dark-section border-t border-white/10">
+  <div class="lp-container py-14">
+    <div class="grid gap-10 md:grid-cols-12">
+      <div class="md:col-span-5">
+        <div class="flex items-center gap-2.5">
+          <span class="lp-brand-mark">
+            <i class="pi pi-wallet text-sm"></i>
+          </span>
+          <span class="lp-display text-lg font-bold tracking-[-0.03em] text-white">{{ config.brandName }}</span>
+        </div>
+        <p class="mt-4 max-w-sm text-sm leading-6 text-slate-400">
+          La plataforma para registrar, consultar y compartir las cuentas por pagar de tu
+          organización sin depender de planillas sueltas.
+        </p>
+        <span class="mt-6 inline-flex items-center gap-2 text-[0.68rem] font-medium text-slate-500">
+          <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+          Pensado para operaciones en Venezuela
+        </span>
+      </div>
+
+      <div class="md:col-span-2">
+        <h3 class="text-xs font-bold uppercase tracking-[0.12em] text-slate-300">Producto</h3>
+        <ul class="mt-4 space-y-2.5 text-sm text-slate-400">
+          <li><a href="#demo" class="transition-colors hover:text-white">Demo interactiva</a></li>
+          <li><a href="#funciones" class="transition-colors hover:text-white">Funciones</a></li>
+          <li><a href="#como-funciona" class="transition-colors hover:text-white">Cómo funciona</a></li>
+          <li><a href="#precios" class="transition-colors hover:text-white">Precio</a></li>
+        </ul>
+      </div>
+
+      <div class="md:col-span-2">
+        <h3 class="text-xs font-bold uppercase tracking-[0.12em] text-slate-300">Explorar</h3>
+        <ul class="mt-4 space-y-2.5 text-sm text-slate-400">
+          <li><a href="#faq" class="transition-colors hover:text-white">Preguntas frecuentes</a></li>
+          <li><a routerLink="/login" class="transition-colors hover:text-white">Iniciar sesión</a></li>
+          <li><a href="#contacto" class="transition-colors hover:text-white">Solicitar demo</a></li>
+        </ul>
+      </div>
+
+      <div class="md:col-span-3">
+        <h3 class="text-xs font-bold uppercase tracking-[0.12em] text-slate-300">Hablemos</h3>
+        <p class="mt-4 text-sm leading-6 text-slate-400">
+          Te mostramos el flujo con tus propios proveedores y formas de pago.
+        </p>
+        <a
+          [href]="whatsappUrl"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-white transition-colors hover:text-green-300">
+          <i class="pi pi-whatsapp"></i>
+          Escribir por WhatsApp
+        </a>
+      </div>
+    </div>
+
+    <div class="mt-12 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+      <p class="text-xs text-slate-500">© {{ year }} {{ config.brandName }}. Todos los derechos reservados.</p>
+      <div class="flex items-center gap-4 text-xs text-slate-500">
+        <a href="#faq" class="transition-colors hover:text-slate-300">Preguntas</a>
+        <a routerLink="/login" class="transition-colors hover:text-slate-300">Acceder</a>
+      </div>
+    </div>
+  </div>
+</footer>

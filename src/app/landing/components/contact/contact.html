@@ -1,0 +1,121 @@
+<section id="contacto" class="lp-section lp-final-cta relative overflow-hidden">
+  <div class="lp-noise" aria-hidden="true"></div>
+
+  <div class="lp-container relative">
+    <div class="grid lg:grid-cols-12 gap-10 lg:gap-16 items-start">
+      <div class="lg:col-span-6">
+        <span class="lp-kicker lp-kicker-on-dark">Da el siguiente paso</span>
+        <h2 class="lp-h2 mt-4 text-white">
+          Deja de reconstruir tus cuentas cada vez que pagas
+        </h2>
+        <p class="mt-5 max-w-xl text-base leading-7 text-slate-400">
+          Agenda una demostración y revisamos juntos cómo registrarías tus proveedores, deudas y
+          abonos actuales dentro de la plataforma.
+        </p>
+
+        <ul class="mt-8 space-y-4">
+          <li class="flex items-start gap-3 text-sm text-slate-300">
+            <span class="grid place-items-center h-7 w-7 shrink-0 rounded-full bg-white/[0.08] text-blue-300">
+              <i class="pi pi-check text-[0.65rem]"></i>
+            </span>
+            <span>Demo guiada con el flujo real de tu organización.</span>
+          </li>
+          <li class="flex items-start gap-3 text-sm text-slate-300">
+            <span class="grid place-items-center h-7 w-7 shrink-0 rounded-full bg-white/[0.08] text-blue-300">
+              <i class="pi pi-check text-[0.65rem]"></i>
+            </span>
+            <span>Revisión de métodos de pago, monedas y roles.</span>
+          </li>
+          <li class="flex items-start gap-3 text-sm text-slate-300">
+            <span class="grid place-items-center h-7 w-7 shrink-0 rounded-full bg-white/[0.08] text-blue-300">
+              <i class="pi pi-check text-[0.65rem]"></i>
+            </span>
+            <span>Sin compromiso. Primero entendemos si encaja con tu operación.</span>
+          </li>
+        </ul>
+
+        <div class="mt-9 flex flex-col sm:flex-row gap-3">
+          <a
+            [href]="whatsappUrl()"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="lp-btn bg-[#25D366] text-[#052e16] hover:bg-[#2ce06d]">
+            <i class="pi pi-whatsapp"></i>
+            Hablar por WhatsApp
+          </a>
+        </div>
+
+        <div class="mt-6 flex items-center gap-3 text-xs text-slate-500">
+          <i class="pi pi-lock text-[0.65rem]"></i>
+          Conversación directa con el equipo de producto.
+        </div>
+      </div>
+
+      <div class="lg:col-span-6">
+        <div class="rounded-3xl border border-white/10 bg-white/[0.055] p-6 sm:p-8 shadow-2xl shadow-black/25 backdrop-blur-sm">
+          <div class="mb-6">
+            <h3 class="lp-display text-xl font-bold tracking-[-0.03em] text-white">
+              Cuéntanos de tu operación
+            </h3>
+            <p class="mt-1.5 text-sm text-slate-400">
+              Completa los datos y prepararemos el mensaje en WhatsApp.
+            </p>
+          </div>
+
+          <form [formGroup]="form" (ngSubmit)="onSubmit()" class="flex flex-col gap-4">
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div>
+                <label for="name" class="lp-form-label">Nombre</label>
+                <input id="name" type="text" formControlName="name" autocomplete="name" placeholder="Tu nombre" class="lp-input" />
+                @if (f.name.invalid && f.name.touched) {
+                  <small class="lp-form-error mt-1 block">Ingresa tu nombre</small>
+                }
+              </div>
+              <div>
+                <label for="organization" class="lp-form-label">Organización</label>
+                <input id="organization" type="text" formControlName="organization" autocomplete="organization" placeholder="Nombre de la empresa" class="lp-input" />
+                @if (f.organization.invalid && f.organization.touched) {
+                  <small class="lp-form-error mt-1 block">Ingresa tu organización</small>
+                }
+              </div>
+            </div>
+
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div>
+                <label for="email" class="lp-form-label">Correo <span class="font-normal text-slate-500">(opcional)</span></label>
+                <input id="email" type="email" formControlName="email" autocomplete="email" placeholder="nombre@empresa.com" class="lp-input" />
+                @if (f.email.invalid && f.email.touched) {
+                  <small class="lp-form-error mt-1 block">Ingresa un correo válido</small>
+                }
+              </div>
+              <div>
+                <label for="phone" class="lp-form-label">Teléfono <span class="font-normal text-slate-500">(opcional)</span></label>
+                <input id="phone" type="tel" formControlName="phone" autocomplete="tel" placeholder="+58 412 000 0000" class="lp-input" />
+              </div>
+            </div>
+
+            <div>
+              <label for="message" class="lp-form-label">¿Qué te gustaría ordenar primero?</label>
+              <textarea id="message" formControlName="message" rows="3" placeholder="Cuéntanos cuántos proveedores manejas y cómo registran los pagos hoy" class="lp-input resize-none"></textarea>
+            </div>
+
+            <button type="submit" class="lp-btn lp-btn-white w-full">
+              Preparar mensaje de WhatsApp
+              <i class="pi pi-whatsapp"></i>
+            </button>
+
+            @if (submitted()) {
+              <p class="text-center text-xs leading-5 text-emerald-300">
+                Listo. Abrimos WhatsApp con tu solicitud. Si no se abrió, usa el botón verde.
+              </p>
+            }
+
+            <p class="text-center text-[0.68rem] leading-5 text-slate-500">
+              Al continuar se abrirá WhatsApp con los datos que escribiste.
+            </p>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

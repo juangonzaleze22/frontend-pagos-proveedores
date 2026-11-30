@@ -1,5 +1,6 @@
 import { Component, OnInit, ViewChild, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { MessageService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
@@ -37,6 +38,7 @@ import { optimizeImageFile } from '../../shared/utils/image.utils';
 export class BrandingSettings implements OnInit {
   public branding = inject(BrandingService);
   private messageService = inject(MessageService);
+  private router = inject(Router);
 
   @ViewChild('logoUpload') logoUpload?: FileUploadComponent;
   @ViewChild('faviconUpload') faviconUpload?: FileUploadComponent;
@@ -57,6 +59,10 @@ export class BrandingSettings implements OnInit {
     primaryColor: '#3b82f6',
     accentColor: '#2563eb'
   };
+
+  get isPlatformScope(): boolean {
+    return this.router.url.includes('/platform/');
+  }
 
   ngOnInit(): void {
     this.patchForm();
@@ -173,7 +179,11 @@ export class BrandingSettings implements OnInit {
     const hadFaviconFile = !!this.faviconFile();
 
     this.saving.set(true);
-    this.branding.save(formData).subscribe({
+    const request$ = this.isPlatformScope
+      ? this.branding.savePlatform(formData)
+      : this.branding.save(formData);
+
+    request$.subscribe({
       next: (response) => {
         this.saving.set(false);
         this.patchForm();
@@ -200,7 +210,11 @@ export class BrandingSettings implements OnInit {
     const hadLogoFile = !!this.logoFile();
     const hadFaviconFile = !!this.faviconFile();
     this.saving.set(true);
-    this.branding.reload().then(() => {
+    const reloadPromise = this.isPlatformScope
+      ? this.branding.reloadPlatform()
+      : this.branding.reload();
+
+    reloadPromise.then(() => {
       this.patchForm();
       if (hadLogoFile) this.logoUpload?.clear();
       if (hadFaviconFile) this.faviconUpload?.clear();

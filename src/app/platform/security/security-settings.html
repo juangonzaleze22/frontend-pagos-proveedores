@@ -1,0 +1,162 @@
+<div class="space-y-6 max-w-3xl">
+  <div>
+    <h1 class="text-2xl font-bold text-gray-900 dark:text-slate-100">Seguridad</h1>
+    <p class="text-sm text-gray-500 dark:text-slate-400">
+      Protege la cuenta de SUPERADMIN con verificación en dos pasos (TOTP).
+    </p>
+  </div>
+
+  @if (loading() && !status()) {
+    <div class="flex items-center justify-center py-16 text-gray-500 dark:text-slate-400">
+      <i class="pi pi-spin pi-spinner mr-2"></i> Cargando...
+    </div>
+  }
+
+  @if (status(); as s) {
+    <div class="bg-white dark:bg-slate-900 rounded-lg border border-gray-200 dark:border-slate-700 p-5">
+      <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+        <div>
+          <p class="font-semibold text-gray-900 dark:text-slate-100">Verificación en dos pasos (TOTP)</p>
+          <p class="text-sm text-gray-500 dark:text-slate-400">
+            Además de la contraseña, se pedirá un código de 6 dígitos de tu app autenticadora.
+          </p>
+        </div>
+        <p-tag
+          [value]="s.enabled ? 'Activada' : 'Desactivada'"
+          [severity]="s.enabled ? 'success' : 'warn'" />
+      </div>
+
+      @if (!s.enabled && !setup()) {
+        <div class="mt-4 rounded-lg border border-amber-300 bg-amber-50 dark:bg-amber-900/20 dark:border-amber-700 p-4 text-sm text-amber-800 dark:text-amber-200">
+          Recomendado para la cuenta de plataforma. Si la contraseña se filtra, el código del teléfono
+          impide el acceso.
+        </div>
+        <p-button
+          class="mt-4"
+          label="Activar verificación en dos pasos"
+          icon="pi pi-shield"
+          [loading]="loading()"
+          [disabled]="loading()"
+          (onClick)="startSetup()" />
+      }
+
+      @if (setup(); as cfg) {
+        <div class="mt-5 space-y-4">
+          <ol class="list-decimal list-inside text-sm text-gray-600 dark:text-slate-300 space-y-1">
+            <li>Abre tu app autenticadora (Google Authenticator, Authy, Microsoft Authenticator, 1Password...).</li>
+            <li>Elige "Introducir clave manualmente" o abre el enlace inferior.</li>
+            <li>Introduce el código de 6 dígitos que genera la app para confirmar.</li>
+          </ol>
+
+          <div>
+            <label class="block text-xs text-gray-500 dark:text-slate-400 mb-1">Cuenta</label>
+            <div class="flex gap-2">
+              <input pInputText readonly [value]="cfg.account" class="w-full" />
+              <p-button icon="pi pi-copy" severity="secondary" (onClick)="copy(cfg.account)" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs text-gray-500 dark:text-slate-400 mb-1">Secreto (clave manual)</label>
+            <div class="flex gap-2">
+              <input pInputText readonly [value]="cfg.secret" class="w-full font-mono tracking-wider" />
+              <p-button icon="pi pi-copy" severity="secondary" (onClick)="copy(cfg.secret)" />
+            </div>
+          </div>
+
+          <a [href]="cfg.otpauthUri" class="inline-flex items-center gap-2 text-sm text-primary hover:underline">
+            <i class="pi pi-external-link"></i>
+            Abrir enlace otpauth en la app autenticadora
+          </a>
+
+          <div class="rounded-lg bg-gray-50 dark:bg-slate-800 p-3 text-xs text-gray-600 dark:text-slate-300">
+            Como la cuenta se comparte entre dos personas, añade el <strong>mismo secreto</strong> en los
+            teléfonos autorizados. Ambos generarán códigos válidos.
+          </div>
+
+          <div>
+            <label class="block text-xs text-gray-500 dark:text-slate-400 mb-1">Código de 6 dígitos</label>
+            <input
+              pInputText
+              inputmode="numeric"
+              autocomplete="one-time-code"
+              maxlength="20"
+              placeholder="123456"
+              [(ngModel)]="enableCode"
+              class="w-full sm:w-56 text-center tracking-[0.4em] text-lg" />
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            <p-button
+              label="Confirmar y activar"
+              icon="pi pi-check"
+              [loading]="loading()"
+              [disabled]="!enableCode || loading()"
+              (onClick)="confirmEnable()" />
+            <p-button
+              label="Cancelar"
+              severity="secondary"
+              [text]="true"
+              [disabled]="loading()"
+              (onClick)="cancelSetup()" />
+          </div>
+        </div>
+      }
+
+      @if (s.enabled) {
+        <div class="mt-5 grid sm:grid-cols-2 gap-3">
+          <div class="rounded-lg bg-gray-50 dark:bg-slate-800 p-4">
+            <p class="text-xs uppercase tracking-wide text-gray-500 dark:text-slate-400">Activado el</p>
+            <p class="text-sm font-semibold text-gray-900 dark:text-slate-100">
+              {{ s.enabledAt ? (s.enabledAt | date:'dd/MM/yyyy HH:mm') : '—' }}
+            </p>
+          </div>
+          <div class="rounded-lg bg-gray-50 dark:bg-slate-800 p-4">
+            <p class="text-xs uppercase tracking-wide text-gray-500 dark:text-slate-400">Códigos de recuperación restantes</p>
+            <p class="text-sm font-semibold text-gray-900 dark:text-slate-100">{{ s.recoveryCodesRemaining }}</p>
+          </div>
+        </div>
+
+        @if (recoveryCodes().length) {
+          <div class="mt-4 rounded-lg border border-emerald-300 bg-emerald-50 dark:bg-emerald-900/20 dark:border-emerald-700 p-4">
+            <p class="font-semibold text-emerald-800 dark:text-emerald-200">
+              Guarda estos códigos de recuperación (solo se muestran una vez)
+            </p>
+            <div class="grid grid-cols-2 gap-1 mt-2 font-mono text-sm text-emerald-900 dark:text-emerald-100">
+              @for (code of recoveryCodes(); track code) {
+                <span>{{ code }}</span>
+              }
+            </div>
+            <p-button
+              class="mt-3"
+              label="Copiar todos"
+              icon="pi pi-copy"
+              severity="secondary"
+              (onClick)="copy(recoveryCodes().join('\n'))" />
+          </div>
+        }
+
+        <div class="mt-6 border-t border-gray-200 dark:border-slate-700 pt-5">
+          <p class="font-semibold text-red-600 dark:text-red-400">Desactivar verificación en dos pasos</p>
+          <p class="text-sm text-gray-500 dark:text-slate-400">
+            Confirma con tu contraseña y un código actual (o de recuperación).
+          </p>
+          <div class="grid sm:grid-cols-2 gap-3 mt-3">
+            <input pInputText type="password" placeholder="Contraseña actual" [(ngModel)]="disablePassword" />
+            <input pInputText placeholder="Código actual o de recuperación" [(ngModel)]="disableCode" />
+          </div>
+          <p-button
+            class="mt-3"
+            label="Desactivar MFA"
+            icon="pi pi-times"
+            severity="danger"
+            [loading]="loading()"
+            [disabled]="!disablePassword || !disableCode || loading()"
+            (onClick)="disableMfa()" />
+        </div>
+      }
+    </div>
+  }
+</div>
+
+<p-toast />

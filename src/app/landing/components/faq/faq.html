@@ -1,0 +1,41 @@
+<section id="faq" class="lp-section bg-[var(--lp-bg)]">
+  <div class="lp-container">
+    <div class="grid lg:grid-cols-12 gap-10 lg:gap-16">
+      <div class="lg:col-span-4">
+        <span class="lp-kicker">Preguntas frecuentes</span>
+        <h2 class="lp-h2 mt-4 text-[var(--lp-ink)]">Antes de dar el siguiente paso</h2>
+        <p class="lp-lead mt-5">
+          Respuestas directas sobre lo que la plataforma hace, lo que no hace y cómo encaja en tu
+          operación.
+        </p>
+
+        <div class="mt-7 rounded-xl border border-[var(--lp-line)] bg-[var(--lp-surface)] p-4">
+          <p class="text-sm font-semibold text-[var(--lp-ink)]">¿Tienes otra duda?</p>
+          <p class="mt-1 text-xs leading-5 text-[var(--lp-muted)]">
+            Hablamos de tu caso concreto, sin compromiso.
+          </p>
+          <a href="#contacto" class="lp-text-link mt-3">
+            Solicitar una demo
+            <i class="pi pi-arrow-right text-[0.65rem]"></i>
+          </a>
+        </div>
+      </div>
+
+      <div class="lg:col-span-8">
+        <div class="overflow-hidden rounded-2xl border border-[var(--lp-line)] bg-[var(--lp-surface)] px-4 sm:px-6">
+          @for (faq of config.faqs; track faq.question) {
+            <details class="faq-item border-b border-[var(--lp-line)] last:border-b-0">
+              <summary class="flex cursor-pointer list-none items-center justify-between gap-4 py-5">
+                <span class="text-sm font-semibold leading-6 text-[var(--lp-ink)]">{{ faq.question }}</span>
+                <span class="lp-faq-icon grid place-items-center h-7 w-7 shrink-0 rounded-full border border-[var(--lp-line)] text-[var(--lp-blue)]">
+                  <i class="pi pi-plus text-[0.65rem]"></i>
+                </span>
+              </summary>
+              <p class="max-w-2xl pb-5 pr-10 text-sm leading-6 text-[var(--lp-muted)]">{{ faq.answer }}</p>
+            </details>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

@@ -6,6 +6,9 @@
 /* PrimeNG v20 - Importar estilos base */
 @import "primeicons/primeicons.css";
 
+/* Sistema visual propio de la landing */
+@import "./app/landing/landing-theme";
+
 /* Estilos base de PrimeNG v20 - se cargan automáticamente con los componentes */
 /* Los estilos se inyectan dinámicamente cuando se usan los componentes a través de providePrimeNG */
 
@@ -196,5 +199,17 @@ input:-webkit-autofill:active {
   .p-toast .p-toast-message .p-toast-message-icon {
     font-size: 1rem !important;
     width: 1.25rem !important;
+  }
+}
+
+/* Landing: desplazamiento suave a las secciones y compensación de la navbar fija */
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 4.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
   }
 }

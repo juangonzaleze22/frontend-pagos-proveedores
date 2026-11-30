@@ -92,6 +92,17 @@ export class ApiService {
   }
 
   /**
+   * Realiza una petición PATCH
+   */
+  patch<T>(endpoint: string, body: any): Observable<ApiResponse<T>> {
+    return this.http.patch<ApiResponse<T>>(`${this.baseUrl}${endpoint}`, body, {
+      headers: this.getHeaders()
+    }).pipe(
+      catchError(this.handleError)
+    );
+  }
+
+  /**
    * Realiza una petición DELETE
    * @param endpoint Endpoint relativo a la base URL
    * @param body Cuerpo opcional de la petición (para casos como reason en eliminación)
@@ -153,26 +164,13 @@ export class ApiService {
   }
 
   /**
-   * Obtiene los headers por defecto con token
+   * Cabeceras por defecto. La autenticación y el CSRF los añade el interceptor
+   * (cookie httpOnly + X-CSRF-Token).
    */
   private getHeaders(): HttpHeaders {
-    const headers = new HttpHeaders({
+    return new HttpHeaders({
       'Content-Type': 'application/json'
     });
-
-    const token = this.getToken();
-    if (token) {
-      return headers.set('Authorization', `Bearer ${token}`);
-    }
-
-    return headers;
-  }
-
-  /**
-   * Obtiene el token del localStorage
-   */
-  private getToken(): string | null {
-    return localStorage.getItem('token');
   }
 
   /**

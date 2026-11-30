@@ -14,6 +14,7 @@ import { InputNumberModule } from 'primeng/inputnumber';
 import { DatePickerModule } from 'primeng/datepicker';
 import { SelectModule } from 'primeng/select';
 import { SelectButtonModule } from 'primeng/selectbutton';
+import { ToggleSwitchModule } from 'primeng/toggleswitch';
 import { ButtonModule } from 'primeng/button';
 import { ToastModule } from 'primeng/toast';
 import { IconFieldModule } from 'primeng/iconfield';
@@ -22,10 +23,12 @@ import { TextareaModule } from 'primeng/textarea';
 import { MessageService } from 'primeng/api';
 import { PaymentService } from '../shared/services/payment.service';
 import { SupplierService } from '../shared/services/supplier.service';
+import { SubscriptionService } from '../shared/services/subscription.service';
 import { SelectFilterService } from '../shared/services/select-filter.service';
 import { AuthContext } from '../contexts/auth.context';
 import { BrandingService } from '../shared/services/branding.service';
 import { Provider, Debt, SupplierPaymentAccount } from '../shared/models/provider.model';
+import { findBank, VenezuelanBank } from '../shared/data/venezuelan-banks';
 import { FormatUsdPipe } from '../shared/pipes/format-usd.pipe';
 
 @Component({
@@ -45,6 +48,7 @@ import { FormatUsdPipe } from '../shared/pipes/format-usd.pipe';
     DatePickerModule,
     SelectModule,
     SelectButtonModule,
+    ToggleSwitchModule,
     ButtonModule,
     ToastModule,
     IconFieldModule,
@@ -84,6 +88,11 @@ export class RegisterPayment implements OnInit {
 
   // Signal para rastrear el método de pago seleccionado
   metodoPagoSignal = signal<string>('Zelle');
+
+  /** true: tasa traída del BCV (solo lectura). false: valor personalizado editable. */
+  tasaBcvEnabled = signal<boolean>(true);
+  bcvRateLoading = signal<boolean>(false);
+  private bcvRateLoaded = false;
 
   /**
    * Moneda forzada por el método de pago:
@@ -215,6 +224,44 @@ export class RegisterPayment implements OnInit {
     return account.accountNumber || '';
   }
 
+  /** Logo del banco registrado en la cuenta (si coincide con el catálogo). */
+  getAccountBankLogo(account: SupplierPaymentAccount): string | null {
+    return this.getBankLogo(account.bank);
+  }
+
+  /** Nombre comercial del banco (si coincide con el catálogo). */
+  getAccountBankName(account: SupplierPaymentAccount): string | null {
+    const bank = findBank(account.bank);
+    return bank?.name ?? null;
+  }
+
+  getBankLogo(value: string | null | undefined): string | null {
+    const bank = findBank(value);
+    return bank ? bank.logo : null;
+  }
+
+  getBankName(value: string | null | undefined): string | null {
+    const bank = findBank(value);
+    return bank ? bank.name : null;
+  }
+
+  getBankByValue(value: string | null | undefined): VenezuelanBank | undefined {
+    return findBank(value);
+  }
+
+  /** Marca/desmarca una cuenta como la usada para el pago. */
+  selectDestinationAccount(account: SupplierPaymentAccount): void {
+    if (!account.id) return;
+    const current = this.paymentForm.get('cuentaDestinoId')?.value;
+    this.paymentForm.patchValue({
+      cuentaDestinoId: current === account.id ? null : account.id
+    });
+  }
+
+  isDestinationAccount(account: SupplierPaymentAccount): boolean {
+    return !!account.id && this.paymentForm.get('cuentaDestinoId')?.value === account.id;
+  }
+
   copyAccountValue(account: SupplierPaymentAccount): void {
     const value = this.buildAccountCopyText(account);
     if (!value || !navigator.clipboard) {
@@ -271,6 +318,7 @@ export class RegisterPayment implements OnInit {
     private route: ActivatedRoute,
     private paymentService: PaymentService,
     private supplierService: SupplierService,
+    private subscriptionService: SubscriptionService,
     private messageService: MessageService,
     private location: Location,
     private authContext: AuthContext,
@@ -399,6 +447,10 @@ export class RegisterPayment implements OnInit {
 
       // Actualizar validación del monto
       this.paymentForm.get('monto')?.updateValueAndValidity();
+
+      // En edición se conserva la tasa histórica guardada (modo manual)
+      this.tasaBcvEnabled.set(false);
+      this.bcvRateLoaded = true;
 
       // Ajustar la cuenta destino según el método/cuenta cargada
       this.syncDestinationAccount();
@@ -733,12 +785,46 @@ export class RegisterPayment implements OnInit {
     }
   }
 
+  /** Alterna entre la tasa oficial del BCV y un valor personalizado. */
+  onTasaModeChange(useBcv: boolean): void {
+    this.tasaBcvEnabled.set(useBcv);
+    if (useBcv) {
+      this.fetchBcvRate(true);
+    }
+  }
+
+  /** Obtiene la tasa del BCV desde la API y la coloca en el formulario. */
+  private fetchBcvRate(force = false): void {
+    if (this.bcvRateLoading()) return;
+    if (this.bcvRateLoaded && !force) return;
+
+    this.bcvRateLoading.set(true);
+    this.subscriptionService.getBcvRate().subscribe({
+      next: (response) => {
+        this.bcvRateLoading.set(false);
+        const value = Number(response.data?.value);
+        if (Number.isFinite(value) && value > 0) {
+          this.bcvRateLoaded = true;
+          this.paymentForm.patchValue({ tasaDolar: Number(value.toFixed(2)) });
+        }
+      },
+      error: () => {
+        this.bcvRateLoading.set(false);
+        this.tasaBcvEnabled.set(false);
+        this.messageService.add({
+          severity: 'warn',
+          summary: 'Tasa BCV no disponible',
+          detail: 'No se pudo obtener la tasa del BCV. Ingrese el valor manualmente.'
+        });
+      }
+    });
+  }
+
   /**
    * Configura la lógica reactiva para el método de pago
    * Cuando es "Efectivo", se remueve la validación requerida del número de confirmación
    */
-  private setupPaymentMethodReactiveLogic() {
-    this.paymentForm.get('metodoPago')?.valueChanges.subscribe((metodoPago: string) => {
+  private setupPaymentMethodReactiveLogic() {    this.paymentForm.get('metodoPago')?.valueChanges.subscribe((metodoPago: string) => {
       this.metodoPagoSignal.set(metodoPago);
 
       const numeroConfirmacionControl = this.paymentForm.get('numeroConfirmacion');
@@ -785,6 +871,11 @@ export class RegisterPayment implements OnInit {
         this.paymentForm.get('montoBolivares')?.setValidators([Validators.required, Validators.min(0.01)]);
         this.paymentForm.get('monto')?.clearValidators();
         this.paymentForm.get('monto')?.updateValueAndValidity();
+
+        // Traer la tasa oficial del BCV al entrar en modo bolívares (solo en creación)
+        if (this.tasaBcvEnabled() && !this.isEditMode()) {
+          this.fetchBcvRate();
+        }
       } else {
         // Pago Móvil no existe en dólares: si estaba seleccionado, limpiarlo
         if (metodoPago === 'Pago Móvil') {

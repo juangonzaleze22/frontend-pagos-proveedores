@@ -114,7 +114,21 @@
                 @if (providerForm.get('pagoMovilEnabled')?.value) {
                   <div>
                     <label class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Banco</label>
-                    <input type="text" pInputText formControlName="pagoMovilBanco" placeholder="Ej. Banesco" class="w-full" />
+                    <input type="text" pInputText formControlName="pagoMovilBanco" list="pago-movil-bancos" placeholder="Ej. Banesco" class="w-full" />
+                    <datalist id="pago-movil-bancos">
+                      @for (bank of banks; track bank.code) {
+                        <option [value]="bank.name"></option>
+                      }
+                    </datalist>
+                    @if (getBankLogo(providerForm.get('pagoMovilBanco')?.value); as logo) {
+                      <div class="flex items-center gap-2 mt-1">
+                        <img
+                          [src]="logo"
+                          [alt]="getBankName(providerForm.get('pagoMovilBanco')?.value) || 'Banco'"
+                          class="h-5 w-auto max-w-[2.5rem] object-contain" />
+                        <span class="text-xs text-gray-500 dark:text-gray-400">{{ getBankName(providerForm.get('pagoMovilBanco')?.value) }}</span>
+                      </div>
+                    }
                     @if (providerForm.get('pagoMovilBanco')?.invalid && providerForm.get('pagoMovilBanco')?.touched) {
                       <small class="text-red-600">Requerido</small>
                     }

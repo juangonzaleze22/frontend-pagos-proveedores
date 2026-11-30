@@ -1,6 +1,6 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { CardModule } from 'primeng/card';
@@ -47,6 +47,7 @@ function getMensajeAmigableLogin(error: unknown): string {
   imports: [
     ReactiveFormsModule,
     CommonModule,
+    RouterModule,
     CardModule,
     InputTextModule,
     PasswordModule,
@@ -59,9 +60,12 @@ function getMensajeAmigableLogin(error: unknown): string {
   styleUrl: './login.scss',
   providers: [MessageService]
 })
-export class Login {
+export class Login implements OnInit {
   loginForm: FormGroup;
+  mfaForm: FormGroup;
   isLoading = signal(false);
+  mfaStep = signal(false);
+  challengeToken = signal<string | null>(null);
   private authService = inject(AuthService);
   public branding = inject(BrandingService);
 
@@ -74,6 +78,21 @@ export class Login {
       email: ['', [Validators.required, Validators.email]],
       password: ['', [Validators.required, Validators.minLength(6)]]
     });
+    this.mfaForm = this.fb.group({
+      code: ['', [Validators.required, Validators.minLength(6)]]
+    });
+  }
+
+  ngOnInit(): void {
+    if (this.authService.isAuthenticated()) {
+      this.router.navigate([this.postLoginRoute()]);
+    }
+  }
+
+  private postLoginRoute(): string {
+    return this.authService.currentUser()?.mustChangePassword
+      ? '/change-password'
+      : this.authService.homeRoute();
   }
 
   onSubmit() {
@@ -84,14 +103,27 @@ export class Login {
         this.loginForm.value.email,
         this.loginForm.value.password
       ).subscribe({
-        next: () => {
+        next: (response) => {
+          this.isLoading.set(false);
+
+          if ('mfaRequired' in response && response.mfaRequired) {
+            this.challengeToken.set(response.challengeToken);
+            this.mfaStep.set(true);
+            this.mfaForm.reset();
+            this.messageService.add({
+              severity: 'info',
+              summary: 'Verificación en dos pasos',
+              detail: 'Ingresa el código de tu aplicación autenticadora.'
+            });
+            return;
+          }
+
           this.messageService.add({
             severity: 'success',
             summary: 'Éxito',
             detail: 'Inicio de sesión exitoso'
           });
-          this.isLoading.set(false);
-          this.router.navigate(['/dashboard']);
+          this.router.navigate([this.postLoginRoute()]);
         },
         error: (error) => {
           this.isLoading.set(false);
@@ -108,5 +140,46 @@ export class Login {
         this.loginForm.get(key)?.markAsTouched();
       });
     }
+  }
+
+  onVerifyMfa(): void {
+    const challengeToken = this.challengeToken();
+    if (!challengeToken || this.mfaForm.invalid || this.isLoading()) {
+      this.mfaForm.get('code')?.markAsTouched();
+      return;
+    }
+
+    this.isLoading.set(true);
+    this.authService
+      .loginMfa(challengeToken, String(this.mfaForm.value.code).trim())
+      .subscribe({
+        next: (response) => {
+          this.isLoading.set(false);
+          if ('mfaRequired' in response) {
+            // No esperado: el backend volvió a pedir el reto.
+            return;
+          }
+          this.messageService.add({
+            severity: 'success',
+            summary: 'Éxito',
+            detail: 'Inicio de sesión exitoso'
+          });
+          this.router.navigate([this.postLoginRoute()]);
+        },
+        error: (error) => {
+          this.isLoading.set(false);
+          this.messageService.add({
+            severity: 'error',
+            summary: 'Código inválido',
+            detail: error?.message || 'El código de verificación no es válido o expiró.'
+          });
+        }
+      });
+  }
+
+  cancelMfa(): void {
+    this.mfaStep.set(false);
+    this.challengeToken.set(null);
+    this.mfaForm.reset();
   }
 }

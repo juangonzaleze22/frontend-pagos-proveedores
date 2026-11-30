@@ -1,0 +1,675 @@
+<section id="demo" class="lp-section lp-dark-section lp-dark-grid">
+  <div class="lp-container-wide">
+    <div class="grid lg:grid-cols-12 gap-6 lg:gap-10 items-end">
+      <div class="lg:col-span-7">
+        <span class="lp-kicker lp-kicker-on-dark">Demo interactiva</span>
+        <h2 class="lp-h2 mt-4 text-white">Así se siente ordenar tus cuentas por pagar</h2>
+      </div>
+      <div class="lg:col-span-5 lg:pl-8">
+        <p class="text-base leading-7 text-slate-400">
+          Recorre el flujo operativo con datos de ejemplo: registra un proveedor, carga un abono y
+          consulta el historial. Nada se guarda. La configuración de usuarios, marca y suscripción
+          se revisa en la demo guiada.
+        </p>
+      </div>
+    </div>
+
+    <div class="mt-9 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+      <div class="inline-flex items-center gap-2 rounded-full border border-amber-300/20 bg-amber-300/[0.08] px-3.5 py-1.5 text-[0.68rem] font-semibold text-amber-200">
+        <i class="pi pi-info-circle text-[0.65rem]"></i>
+        Entorno de demostración · los datos no se guardan
+      </div>
+      <button
+        type="button"
+        (click)="restart()"
+        class="inline-flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.04] px-3.5 py-2 text-[0.68rem] font-semibold text-slate-300 transition-colors hover:border-white/20 hover:bg-white/[0.08] hover:text-white">
+        <i class="pi pi-refresh text-[0.6rem]"></i>
+        Reiniciar demo
+      </button>
+    </div>
+
+    <div class="md:hidden mt-4 -mx-1 px-1 overflow-x-auto">
+      <div class="flex flex-nowrap gap-1.5 pb-1">
+        @for (item of navItems; track item.key) {
+          <button
+            type="button"
+            (click)="select(item.key)"
+            class="inline-flex items-center gap-1.5 shrink-0 rounded-full px-3 py-1.5 text-xs font-medium border transition-colors"
+            [ngClass]="isNavActive(item.key) ? 'bg-white text-[#071426] border-white' : 'bg-white/5 text-slate-300 border-white/10'">
+            <i [class]="item.icon + ' text-[10px]'"></i>
+            {{ item.label }}
+          </button>
+        }
+      </div>
+    </div>
+
+    <div class="mt-5 rounded-2xl border border-white/10 bg-[#0b1728] shadow-2xl shadow-black/40 overflow-hidden ring-1 ring-white/[0.03]">
+      <div class="flex items-center gap-2 px-4 h-11 border-b border-white/10 bg-white/[0.035]">
+        <span class="h-2.5 w-2.5 rounded-full bg-red-400/90"></span>
+        <span class="h-2.5 w-2.5 rounded-full bg-yellow-400/90"></span>
+        <span class="h-2.5 w-2.5 rounded-full bg-green-400/90"></span>
+        <div class="ml-2 flex items-center gap-1.5 rounded-full border border-white/10 bg-[#071426] px-3 py-1 text-[11px] text-slate-400 max-w-[280px]">
+          <i class="pi pi-lock text-[9px] text-slate-500"></i>
+          <span class="truncate">app.gestionpagos.com/demo</span>
+        </div>
+        <span class="ml-auto rounded-full border border-white/10 bg-white/[0.05] px-2.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.12em] text-slate-300">Demo</span>
+      </div>
+
+      <div class="flex h-[600px] md:h-[700px]">
+        <aside class="hidden md:flex w-56 shrink-0 flex-col border-r border-gray-200 dark:border-zinc-600 bg-white dark:bg-surface-dark">
+          <div class="h-16 border-b border-gray-200 dark:border-zinc-600 flex items-center gap-2 px-4">
+            <span class="grid place-items-center h-8 w-8 rounded-lg bg-primary text-white"><i class="pi pi-wallet text-sm"></i></span>
+            <span class="font-bold text-gray-800 dark:text-white text-sm truncate">{{ config.brandName }}</span>
+          </div>
+
+          <nav class="flex-1 py-3 px-2 space-y-1 overflow-y-auto">
+            @for (item of mainNav; track item.key) {
+              <button
+                type="button"
+                (click)="select(item.key)"
+                class="w-full flex items-center gap-2.5 px-3 py-2 rounded-md text-sm font-medium transition-colors text-left"
+                [ngClass]="isNavActive(item.key) ? 'bg-blue-50 dark:bg-slate-700 text-primary dark:text-blue-300' : 'text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-zinc-700'">
+                <i [class]="item.icon"></i>
+                {{ item.label }}
+              </button>
+            }
+          </nav>
+
+          <div class="border-t border-gray-200 dark:border-zinc-600 p-3">
+            <div class="flex items-center gap-2">
+              <span class="h-8 w-8 rounded-full bg-primary text-white grid place-items-center text-xs font-bold">JP</span>
+              <div class="min-w-0">
+                <p class="text-sm font-semibold text-gray-700 dark:text-gray-200 truncate leading-tight">Juan Pérez</p>
+                <p class="text-xs text-gray-500 dark:text-gray-400 truncate leading-tight">Supervisor</p>
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        <div class="flex-1 flex flex-col min-w-0 bg-background-light dark:bg-background-dark">
+          <header class="h-16 shrink-0 border-b border-gray-200 dark:border-zinc-600 bg-white dark:bg-surface-dark px-4 sm:px-6 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <h3 class="text-base sm:text-lg font-bold text-gray-900 dark:text-white truncate">{{ headerTitle }}</h3>
+              <p class="text-xs text-gray-500 dark:text-gray-400 truncate">{{ headerSubtitle }}</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <div class="hidden sm:block text-right">
+                <p class="text-sm font-semibold text-gray-800 dark:text-white leading-tight">Juan Pérez</p>
+                <p class="text-xs text-gray-500 dark:text-gray-400 leading-tight">Supervisor</p>
+              </div>
+              <span class="h-8 w-8 rounded-full bg-primary text-white grid place-items-center text-xs font-bold">JP</span>
+            </div>
+          </header>
+
+          <div class="flex-1 overflow-y-auto p-4 sm:p-6">
+            @switch (active()) {
+              @case ('dashboard') {
+                <div class="space-y-6">
+                  <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                    <div class="rounded-lg bg-white dark:bg-card-dark border border-gray-100 dark:border-zinc-600 shadow-sm p-4 flex items-center justify-between">
+                      <div>
+                        <p class="text-[11px] uppercase tracking-wider text-gray-500 dark:text-gray-400">Pagos Pendientes</p>
+                        <p class="text-2xl font-semibold text-gray-900 dark:text-white">12</p>
+                      </div>
+                      <span class="p-2 rounded-full bg-yellow-100 dark:bg-yellow-900/30 text-yellow-600 dark:text-yellow-400"><i class="pi pi-clock"></i></span>
+                    </div>
+                    <div class="rounded-lg bg-white dark:bg-card-dark border border-gray-100 dark:border-zinc-600 shadow-sm p-4 flex items-center justify-between">
+                      <div>
+                        <p class="text-[11px] uppercase tracking-wider text-gray-500 dark:text-gray-400">Pagos Procesados</p>
+                        <p class="text-2xl font-semibold text-gray-900 dark:text-white">{{ processed() }}</p>
+                      </div>
+                      <span class="p-2 rounded-full bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400"><i class="pi pi-check-circle"></i></span>
+                    </div>
+                    <div class="rounded-lg bg-white dark:bg-card-dark border border-gray-100 dark:border-zinc-600 shadow-sm p-4 flex items-center justify-between">
+                      <div>
+                        <p class="text-[11px] uppercase tracking-wider text-gray-500 dark:text-gray-400">Total Proveedores</p>
+                        <p class="text-2xl font-semibold text-gray-900 dark:text-white">36</p>
+                      </div>
+                      <span class="p-2 rounded-full bg-blue-100 dark:bg-blue-900/30 text-primary"><i class="pi pi-users"></i></span>
+                    </div>
+                    <div class="rounded-lg bg-white dark:bg-card-dark border border-gray-100 dark:border-zinc-600 shadow-sm p-4 flex items-center justify-between">
+                      <div>
+                        <p class="text-[11px] uppercase tracking-wider text-gray-500 dark:text-gray-400">Total Deuda</p>
+                        <p class="text-2xl font-semibold text-gray-900 dark:text-white">$12,450</p>
+                      </div>
+                      <span class="p-2 rounded-full bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400"><i class="pi pi-dollar"></i></span>
+                    </div>
+                  </div>
+
+                  <div>
+                    <p class="text-sm font-semibold text-gray-800 dark:text-white mb-3">Acciones Principales</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                      <button type="button" (click)="select('registerProvider')" class="text-left rounded-xl bg-white dark:bg-card-dark border border-gray-100 dark:border-zinc-600 shadow-sm p-4 hover:border-primary/40 transition-colors">
+                        <span class="rounded-lg mb-3 h-10 w-10 grid place-items-center bg-blue-50 dark:bg-slate-700 text-primary"><i class="pi pi-building text-xl"></i></span>
+                        <p class="font-bold text-gray-900 dark:text-white">Registro de Proveedores</p>
+                        <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Dar de alta un proveedor con RIF.</p>
+                      </button>
+                      <button type="button" (click)="select('payment')" class="text-left rounded-xl bg-white dark:bg-card-dark border border-gray-100 dark:border-zinc-600 shadow-sm p-4 hover:border-primary/40 transition-colors">
+                        <span class="rounded-lg mb-3 h-10 w-10 grid place-items-center bg-green-50 dark:bg-green-900/20 text-green-600 dark:text-green-400"><i class="pi pi-wallet text-xl"></i></span>
+                        <p class="font-bold text-gray-900 dark:text-white">Registrar Pago</p>
+                        <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Prueba registrar un pago simulado.</p>
+                      </button>
+                      <button type="button" (click)="select('verification')" class="text-left rounded-xl bg-white dark:bg-card-dark border border-gray-100 dark:border-zinc-600 shadow-sm p-4 hover:border-primary/40 transition-colors">
+                        <span class="rounded-lg mb-3 h-10 w-10 grid place-items-center bg-indigo-50 dark:bg-indigo-900/20 text-indigo-600 dark:text-indigo-400"><i class="pi pi-check-square text-xl"></i></span>
+                        <p class="font-bold text-gray-900 dark:text-white">Consulta de pagos</p>
+                        <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Localiza un pago registrado por referencia.</p>
+                      </button>
+                      <button type="button" (click)="select('reports')" class="text-left rounded-xl bg-white dark:bg-card-dark border border-gray-100 dark:border-zinc-600 shadow-sm p-4 hover:border-primary/40 transition-colors">
+                        <span class="rounded-lg mb-3 h-10 w-10 grid place-items-center bg-purple-50 dark:bg-purple-900/20 text-purple-600 dark:text-purple-400"><i class="pi pi-chart-bar text-xl"></i></span>
+                        <p class="font-bold text-gray-900 dark:text-white">Reporte Detallado</p>
+                        <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Consulta cuentas por pagar.</p>
+                      </button>
+                      <button type="button" (click)="select('locate')" class="text-left rounded-xl bg-white dark:bg-card-dark border border-gray-100 dark:border-zinc-600 shadow-sm p-4 hover:border-primary/40 transition-colors">
+                        <span class="rounded-lg mb-3 h-10 w-10 grid place-items-center bg-orange-50 dark:bg-orange-900/20 text-orange-600 dark:text-orange-400"><i class="pi pi-search text-xl"></i></span>
+                        <p class="font-bold text-gray-900 dark:text-white">Localizar Proveedor</p>
+                        <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Busca por nombre o RIF.</p>
+                      </button>
+                    </div>
+                  </div>
+
+                  <p class="text-xs text-gray-400 dark:text-gray-500"><i class="pi pi-info-circle mr-1"></i>Estás en una demo. Los datos que registres aquí no se guardan.</p>
+                </div>
+              }
+
+              @case ('locate') {
+                <div class="space-y-4">
+                  <button type="button" (click)="select('dashboard')" class="inline-flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400 hover:text-primary">
+                    <i class="pi pi-arrow-left text-[10px]"></i> Volver al Dashboard
+                  </button>
+
+                  <div class="rounded-xl bg-white dark:bg-card-dark border border-gray-100 dark:border-zinc-600 shadow-sm p-4">
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Buscar Distribuidor</label>
+                    <div class="flex flex-col sm:flex-row gap-2">
+                      <input
+                        type="text"
+                        [value]="providerQuery()"
+                        (input)="onTextInput(providerQuery, $event)"
+                        placeholder="Nombre o RIF"
+                        class="flex-1 rounded-md border border-gray-300 dark:border-zinc-500 bg-white dark:bg-zinc-800 px-3 py-2 text-sm text-gray-800 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary" />
+                      <button type="button" (click)="searchProvider()" class="inline-flex items-center justify-center gap-2 rounded-lg bg-primary hover:bg-primary-hover text-white text-sm font-semibold px-5 py-2 transition-colors">
+                        <i class="pi pi-search text-xs"></i> Buscar
+                      </button>
+                    </div>
+                    <p class="mt-2 text-xs text-gray-500 dark:text-gray-400 flex items-center gap-1"><i class="pi pi-info-circle text-[10px]"></i>Escriba el nombre o RIF y pulse Buscar para ver al distribuidor.</p>
+                  </div>
+
+                  @if (!providerSearched()) {
+                    <div class="rounded-xl border border-dashed border-gray-300 dark:border-zinc-600 bg-white/60 dark:bg-card-dark/40 p-8 text-center text-sm text-gray-500 dark:text-gray-400">
+                      <i class="pi pi-search text-2xl mb-2 block"></i>
+                      Busca un proveedor para ver su información.
+                    </div>
+                  } @else {
+                    <div class="grid lg:grid-cols-2 gap-4 items-start">
+                      <div class="rounded-xl bg-white dark:bg-card-dark border border-gray-100 dark:border-zinc-600 shadow-sm overflow-hidden">
+                        <div class="px-4 py-2.5 bg-gray-50 dark:bg-zinc-700/40 border-b border-gray-200 dark:border-zinc-600 flex items-center gap-2">
+                          <i class="pi pi-info-circle text-primary text-sm"></i>
+                          <p class="text-sm font-semibold text-gray-900 dark:text-white">Resumen del Proveedor</p>
+                        </div>
+                        <div class="p-4 space-y-3">
+                          <div>
+                            <p class="text-[11px] uppercase tracking-wider text-gray-500 dark:text-gray-400">Nombre Proveedor</p>
+                            <p class="text-lg font-bold text-gray-900 dark:text-white">Distribuidora El Sol</p>
+                          </div>
+                          <div>
+                            <p class="text-[11px] uppercase tracking-wider text-gray-500 dark:text-gray-400">RIF</p>
+                            <p class="text-sm text-gray-800 dark:text-gray-200">J-12345678-9</p>
+                          </div>
+                          <div class="p-3 rounded-lg border bg-red-50 border-red-100 dark:bg-red-900/20 dark:border-red-800/30">
+                            <p class="text-[11px] uppercase tracking-wider text-red-600 dark:text-red-400">Monto Adeudado Total</p>
+                            <p class="text-2xl font-bold font-mono text-red-700 dark:text-red-400">$ 12.450</p>
+                            <p class="text-xs text-red-500">Requiere atención</p>
+                          </div>
+                          <div class="grid grid-cols-2 gap-2 text-sm">
+                            <div>
+                              <p class="text-[11px] uppercase tracking-wider text-gray-500 dark:text-gray-400">Correo</p>
+                              <p class="text-gray-800 dark:text-gray-200 truncate">contacto@elsol.com</p>
+                            </div>
+                            <div>
+                              <p class="text-[11px] uppercase tracking-wider text-gray-500 dark:text-gray-400">Teléfono</p>
+                              <p class="text-gray-800 dark:text-gray-200">0414-1234567</p>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div class="space-y-4">
+                        <div class="rounded-xl bg-white dark:bg-card-dark border border-gray-100 dark:border-zinc-600 shadow-sm p-4">
+                          <p class="text-sm font-semibold text-gray-900 dark:text-white mb-3">Cuentas de pago</p>
+                          <div class="space-y-2">
+                            <div class="rounded-lg border border-primary/40 bg-primary/5 p-3">
+                              <p class="text-[11px] font-bold uppercase tracking-wider text-gray-700 dark:text-gray-300">Zelle · Banesco</p>
+                              <p class="text-sm font-semibold font-mono text-gray-900 dark:text-white">elsol@email.com</p>
+                              <p class="text-xs text-gray-500 dark:text-gray-400">Titular: Distribuidora El Sol</p>
+                            </div>
+                            <div class="rounded-lg border border-gray-200 dark:border-zinc-600 bg-white dark:bg-zinc-800 p-3">
+                              <p class="text-[11px] font-bold uppercase tracking-wider text-gray-700 dark:text-gray-300">Transferencia · Banesco</p>
+                              <p class="text-sm font-semibold font-mono text-gray-900 dark:text-white">0134-1234-56-1234567890</p>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="rounded-xl bg-white dark:bg-card-dark border border-gray-100 dark:border-zinc-600 shadow-sm p-4">
+                          <p class="text-sm font-semibold text-gray-900 dark:text-white mb-3">Pedidos recientes</p>
+                          <div class="space-y-2 text-sm text-gray-700 dark:text-gray-200">
+                            <div class="flex items-center justify-between border-b border-gray-100 dark:border-zinc-700 pb-2"><span>Pedido #A-1042</span><span class="text-gray-500 dark:text-gray-400">12/11/26</span></div>
+                            <div class="flex items-center justify-between border-b border-gray-100 dark:border-zinc-700 pb-2"><span>Pedido #A-1041</span><span class="text-gray-500 dark:text-gray-400">10/11/26</span></div>
+                            <div class="flex items-center justify-between"><span>Pedido #A-1040</span><span class="text-gray-500 dark:text-gray-400">08/11/26</span></div>
+                          </div>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                          <button type="button" (click)="select('payment')" class="inline-flex items-center gap-2 rounded-lg bg-primary hover:bg-primary-hover text-white text-sm font-semibold px-4 py-2 transition-colors"><i class="pi pi-wallet text-xs"></i> Registrar pago</button>
+                          <button type="button" (click)="select('registerProvider')" class="inline-flex items-center gap-2 rounded-lg border border-gray-200 dark:border-gray-600 text-gray-700 dark:text-gray-200 text-sm font-medium px-4 py-2 hover:bg-gray-50 dark:hover:bg-white/5 transition-colors"><i class="pi pi-plus text-xs"></i> Registrar proveedor</button>
+                        </div>
+                      </div>
+                    </div>
+                  }
+                </div>
+              }
+
+              @case ('registerProvider') {
+                <div class="max-w-2xl">
+                  <button type="button" (click)="select('dashboard')" class="inline-flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400 hover:text-primary mb-3">
+                    <i class="pi pi-arrow-left text-[10px]"></i> Volver al Dashboard
+                  </button>
+
+                  @if (providerSaved()) {
+                    <div class="rounded-xl border border-green-200 dark:border-green-800/50 bg-green-50 dark:bg-green-900/20 p-6 text-center">
+                      <span class="mx-auto grid place-items-center h-14 w-14 rounded-full bg-green-100 dark:bg-green-900/40 text-green-600 dark:text-green-400"><i class="pi pi-check text-2xl"></i></span>
+                      <h3 class="mt-4 text-lg font-bold text-gray-900 dark:text-white">Proveedor simulado registrado</h3>
+                      <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">{{ npName() }} · RIF {{ npRif() }}</p>
+                      <p class="mt-3 text-xs text-amber-600 dark:text-amber-400"><i class="pi pi-info-circle mr-1"></i>Modo demo: no se guardó ningún dato.</p>
+                      <div class="mt-5 flex flex-wrap justify-center gap-3">
+                        <button type="button" (click)="resetProviderForm()" class="inline-flex items-center gap-2 rounded-lg bg-primary hover:bg-primary-hover text-white text-sm font-semibold px-4 py-2 transition-colors"><i class="pi pi-plus text-xs"></i> Registrar otro</button>
+                        <button type="button" (click)="select('locate')" class="inline-flex items-center gap-2 rounded-lg border border-gray-200 dark:border-gray-600 text-gray-700 dark:text-gray-200 text-sm font-medium px-4 py-2 hover:bg-gray-50 dark:hover:bg-white/5 transition-colors">Ir a proveedores</button>
+                      </div>
+                    </div>
+                  } @else {
+                    <div class="rounded-xl bg-white dark:bg-card-dark border border-gray-100 dark:border-zinc-600 shadow-sm p-5">
+                      <div class="grid sm:grid-cols-2 gap-4">
+                        <div>
+                          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Nombre de la Empresa <span class="text-red-500">*</span></label>
+                          <input type="text" [value]="npName()" (input)="onTextInput(npName, $event)" placeholder="Ej. Distribuidora Los Andes C.A." class="w-full rounded-md border border-gray-300 dark:border-zinc-500 bg-white dark:bg-zinc-800 px-3 py-2 text-sm text-gray-800 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary" />
+                        </div>
+                        <div>
+                          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">RIF <span class="text-red-500">*</span></label>
+                          <input type="text" [value]="npRif()" (input)="onTextInput(npRif, $event)" placeholder="J-12345678-9" class="w-full rounded-md border border-gray-300 dark:border-zinc-500 bg-white dark:bg-zinc-800 px-3 py-2 text-sm text-gray-800 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary" />
+                        </div>
+                        <div>
+                          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Correo</label>
+                          <input type="email" [value]="npEmail()" (input)="onTextInput(npEmail, $event)" placeholder="contacto@empresa.com" class="w-full rounded-md border border-gray-300 dark:border-zinc-500 bg-white dark:bg-zinc-800 px-3 py-2 text-sm text-gray-800 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary" />
+                        </div>
+                        <div>
+                          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Teléfono</label>
+                          <input type="tel" [value]="npPhone()" (input)="onTextInput(npPhone, $event)" placeholder="0414-1234567" class="w-full rounded-md border border-gray-300 dark:border-zinc-500 bg-white dark:bg-zinc-800 px-3 py-2 text-sm text-gray-800 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary" />
+                        </div>
+                      </div>
+                      @if (npTouched() && !providerValid) {
+                        <p class="mt-3 text-xs text-red-500">Completa el nombre y el RIF para continuar.</p>
+                      }
+                      <div class="mt-5 flex items-center justify-end gap-3">
+                        <button type="button" (click)="resetProviderForm()" class="inline-flex items-center gap-2 rounded-lg border border-gray-200 dark:border-gray-600 text-gray-700 dark:text-gray-200 text-sm font-medium px-4 py-2 hover:bg-gray-50 dark:hover:bg-white/5 transition-colors">Cancelar</button>
+                        <button type="button" (click)="saveProvider()" class="inline-flex items-center gap-2 rounded-lg bg-primary hover:bg-primary-hover text-white text-sm font-semibold px-4 py-2 transition-colors"><i class="pi pi-save text-xs"></i> Guardar proveedor</button>
+                      </div>
+                    </div>
+                  }
+                </div>
+              }
+
+              @case ('payment') {
+                @if (submitted()) {
+                  <div class="max-w-xl">
+                    <div class="rounded-xl border border-green-200 dark:border-green-800/50 bg-green-50 dark:bg-green-900/20 p-6 text-center">
+                      <span class="mx-auto grid place-items-center h-14 w-14 rounded-full bg-green-100 dark:bg-green-900/40 text-green-600 dark:text-green-400"><i class="pi pi-check text-2xl"></i></span>
+                      <h3 class="mt-4 text-lg font-bold text-gray-900 dark:text-white">Pago simulado registrado</h3>
+                      <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">Este es el resultado que verías en la aplicación real.</p>
+                      <div class="mt-4 grid grid-cols-2 gap-3 text-left">
+                        <div class="rounded-lg bg-white dark:bg-zinc-800 border border-gray-100 dark:border-zinc-600 p-3">
+                          <p class="text-[11px] uppercase tracking-wider text-gray-500 dark:text-gray-400">Emisor</p>
+                          <p class="text-sm font-semibold text-gray-900 dark:text-white truncate">{{ lastPayment()?.emisor }}</p>
+                        </div>
+                        <div class="rounded-lg bg-white dark:bg-zinc-800 border border-gray-100 dark:border-zinc-600 p-3">
+                          <p class="text-[11px] uppercase tracking-wider text-gray-500 dark:text-gray-400">Monto</p>
+                          <p class="text-sm font-semibold text-gray-900 dark:text-white">{{ lastPayment()?.amountLabel }}</p>
+                        </div>
+                        <div class="rounded-lg bg-white dark:bg-zinc-800 border border-gray-100 dark:border-zinc-600 p-3">
+                          <p class="text-[11px] uppercase tracking-wider text-gray-500 dark:text-gray-400">Proveedor</p>
+                          <p class="text-sm font-semibold text-gray-900 dark:text-white truncate">{{ lastPayment()?.provider }}</p>
+                        </div>
+                        <div class="rounded-lg bg-white dark:bg-zinc-800 border border-gray-100 dark:border-zinc-600 p-3">
+                          <p class="text-[11px] uppercase tracking-wider text-gray-500 dark:text-gray-400">Método</p>
+                          <p class="text-sm font-semibold text-gray-900 dark:text-white">{{ lastPayment()?.method }}</p>
+                        </div>
+                      </div>
+                      <p class="mt-4 text-xs text-amber-600 dark:text-amber-400"><i class="pi pi-info-circle mr-1"></i>Modo demo: no se guardó ningún dato.</p>
+                      <div class="mt-5 flex flex-wrap justify-center gap-3">
+                        <button type="button" (click)="resetPaymentForm()" class="inline-flex items-center gap-2 rounded-lg bg-primary hover:bg-primary-hover text-white text-sm font-semibold px-4 py-2 transition-colors"><i class="pi pi-plus text-xs"></i> Registrar otro pago</button>
+                        <button type="button" (click)="select('verification')" class="inline-flex items-center gap-2 rounded-lg border border-gray-200 dark:border-gray-600 text-gray-700 dark:text-gray-200 text-sm font-medium px-4 py-2 hover:bg-gray-50 dark:hover:bg-white/5 transition-colors">Buscar el pago</button>
+                      </div>
+                    </div>
+                  </div>
+                } @else {
+                  <div class="max-w-3xl">
+                    <div class="rounded-xl bg-white dark:bg-card-dark border border-gray-100 dark:border-zinc-600 shadow-sm p-5">
+                      <div class="grid sm:grid-cols-2 gap-4">
+                        <div>
+                          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Nombre del Emisor <span class="text-red-500">*</span></label>
+                          <input type="text" [value]="emisor()" (input)="onTextInput(emisor, $event)" placeholder="Ej: María Pérez" class="w-full rounded-md border border-gray-300 dark:border-zinc-500 bg-white dark:bg-zinc-800 px-3 py-2 text-sm text-gray-800 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary" />
+                        </div>
+                        <div>
+                          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Nº de Confirmación <span class="text-red-500">*</span></label>
+                          <input type="text" inputmode="numeric" maxlength="5" [value]="confirmation()" (input)="onConfirmationInput($event)" placeholder="Últimos 5 dígitos" class="w-full rounded-md border border-gray-300 dark:border-zinc-500 bg-white dark:bg-zinc-800 px-3 py-2 text-sm font-mono tracking-wider text-gray-800 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary" />
+                          @if (touched() && !confirmationOk) {
+                            <p class="mt-1 text-xs text-red-500">Ingresa 5 dígitos (o usa Efectivo).</p>
+                          }
+                        </div>
+                      </div>
+
+                      <div class="grid sm:grid-cols-2 gap-4 mt-4">
+                        <div>
+                          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Fecha de Envío</label>
+                          <div class="flex items-center justify-between gap-2 rounded-md border border-gray-300 dark:border-zinc-500 bg-white dark:bg-zinc-800 px-3 py-2 text-sm text-gray-800 dark:text-gray-100">
+                            <span>12/11/2026 10:30</span>
+                            <i class="pi pi-calendar text-gray-400 text-xs"></i>
+                          </div>
+                        </div>
+                        <div>
+                          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Asignar Pago a Proveedor</label>
+                          <select (change)="provider.set($any($event.target).value)" class="w-full rounded-md border border-gray-300 dark:border-zinc-500 bg-white dark:bg-zinc-800 px-3 py-2 text-sm text-gray-800 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary">
+                            @for (p of providers; track p) {
+                              <option [value]="p" [selected]="p === provider()">{{ p }}</option>
+                            }
+                          </select>
+                        </div>
+                      </div>
+
+                      <div class="mt-4">
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Correo del distribuidor <span class="text-xs text-gray-500 dark:text-gray-400 font-normal ml-1">(Información de la empresa)</span></label>
+                        <div class="rounded-md border border-gray-300 dark:border-zinc-500 bg-gray-50 dark:bg-zinc-800/60 px-3 py-2 text-sm text-gray-600 dark:text-gray-300">contacto@elsol.com</div>
+                        <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Se completa al seleccionar un proveedor. No está asociado a un método de pago.</p>
+                      </div>
+
+                      <div class="grid sm:grid-cols-2 gap-4 mt-4">
+                        <div>
+                          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Método de Pago</label>
+                          <select (change)="setMethod($any($event.target).value)" class="w-full rounded-md border border-gray-300 dark:border-zinc-500 bg-white dark:bg-zinc-800 px-3 py-2 text-sm text-gray-800 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary">
+                            @for (m of methods; track m) {
+                              <option [value]="m" [selected]="m === method()">{{ m }}</option>
+                            }
+                          </select>
+                        </div>
+                        <div>
+                          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Moneda de Pago</label>
+                          <div class="grid grid-cols-2 rounded-md border border-gray-300 dark:border-zinc-500 overflow-hidden text-sm font-semibold">
+                            <button type="button" (click)="setCurrency('USD')" class="py-2 text-center transition-colors" [ngClass]="currency() === 'USD' ? 'bg-primary text-white' : 'text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-zinc-700'">USD</button>
+                            <button type="button" (click)="setCurrency('BS')" class="py-2 text-center transition-colors" [ngClass]="currency() === 'BS' ? 'bg-primary text-white' : 'text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-zinc-700'">BS</button>
+                          </div>
+                        </div>
+                      </div>
+
+                      @if (method() !== 'Efectivo') {
+                        <div class="mt-4 rounded-lg border border-blue-200 dark:border-blue-800/50 bg-blue-50/60 dark:bg-blue-900/10 p-3">
+                          <p class="text-sm font-bold text-gray-900 dark:text-white flex items-center gap-2">
+                            <i class="pi pi-info-circle text-primary"></i>
+                            Datos para enviar el pago
+                            <span class="font-normal text-gray-500 dark:text-gray-400">({{ method() }})</span>
+                          </p>
+                          <div class="mt-2 rounded-lg border border-primary/40 bg-white dark:bg-slate-800 p-3">
+                            <div class="flex items-center gap-2 mb-1">
+                              <i class="pi pi-envelope text-primary text-xs"></i>
+                              <span class="text-[11px] font-bold uppercase tracking-wider text-gray-700 dark:text-gray-300">{{ method() }}</span>
+                              <span class="text-xs text-gray-500 dark:text-gray-400">· Banesco</span>
+                            </div>
+                            <p class="text-sm font-semibold font-mono text-gray-900 dark:text-white break-all">{{ demoAccountValue }}</p>
+                            <p class="text-xs text-gray-500 dark:text-gray-400">Titular: Distribuidora El Sol</p>
+                          </div>
+                        </div>
+                      }
+
+                      <div class="mt-4">
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Cuenta usada para el pago <span class="text-xs text-gray-500 dark:text-gray-400 font-normal ml-1">(Opcional)</span></label>
+                        <select class="w-full rounded-md border border-gray-300 dark:border-zinc-500 bg-white dark:bg-zinc-800 px-3 py-2 text-sm text-gray-800 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary">
+                          <option>Zelle · elsol@email.com</option>
+                          <option>Transferencia · 0134-1234-56-1234567890</option>
+                        </select>
+                        <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Se guardará en el detalle del pago para saber a qué cuenta se envió el dinero.</p>
+                      </div>
+
+                      <div class="mt-4">
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Deuda a Abonar <span class="text-red-500">*</span></label>
+                        <select (change)="debtId.set(+$any($event.target).value)" class="w-full rounded-md border border-gray-300 dark:border-zinc-500 bg-white dark:bg-zinc-800 px-3 py-2 text-sm text-gray-800 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary">
+                          @for (d of debts; track d.id) {
+                            <option [value]="d.id" [selected]="d.id === debtId()">{{ d.label }} · ${{ d.amount }}</option>
+                          }
+                        </select>
+                      </div>
+
+                      @if (currency() === 'USD') {
+                        <div class="mt-4">
+                          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Monto en USD</label>
+                          <input type="number" [value]="amount() ?? ''" (input)="onNumberInput(amount, $event)" placeholder="0.00" class="w-full rounded-md border border-gray-300 dark:border-zinc-500 bg-white dark:bg-zinc-800 px-3 py-2 text-sm text-gray-800 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary" />
+                        </div>
+                      } @else {
+                        <div class="grid sm:grid-cols-2 gap-4 mt-4">
+                          <div>
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Tasa del Dólar</label>
+                            <input type="number" [value]="exchangeRate() ?? ''" (input)="onNumberInput(exchangeRate, $event)" placeholder="0.00" class="w-full rounded-md border border-gray-300 dark:border-zinc-500 bg-white dark:bg-zinc-800 px-3 py-2 text-sm text-gray-800 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary" />
+                          </div>
+                          <div>
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Monto en Bolívares</label>
+                            <input type="number" [value]="amountBs() ?? ''" (input)="onNumberInput(amountBs, $event)" placeholder="0.00" class="w-full rounded-md border border-gray-300 dark:border-zinc-500 bg-white dark:bg-zinc-800 px-3 py-2 text-sm text-gray-800 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary" />
+                          </div>
+                        </div>
+                      }
+
+                      <div class="mt-4">
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Nota</label>
+                        <textarea rows="2" [value]="note()" (input)="onTextInput(note, $event)" placeholder="Observaciones del pago (opcional)" class="w-full rounded-md border border-gray-300 dark:border-zinc-500 bg-white dark:bg-zinc-800 px-3 py-2 text-sm text-gray-800 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary"></textarea>
+                      </div>
+
+                      <div class="mt-4">
+                        <button type="button" (click)="toggleReceipt()" class="inline-flex items-center gap-2 rounded-md border border-dashed border-gray-300 dark:border-zinc-500 bg-gray-50 dark:bg-zinc-800/40 px-3 py-2 text-sm text-gray-600 dark:text-gray-300 hover:border-primary/50 transition-colors">
+                          <i class="pi pi-paperclip"></i>
+                          {{ receipt() ? 'comprobante-demo.pdf adjunto' : 'Adjuntar comprobante (simulado)' }}
+                          @if (receipt()) {
+                            <i class="pi pi-check-circle text-green-500"></i>
+                          }
+                        </button>
+                      </div>
+
+                      @if (touched() && !paymentValid) {
+                        <p class="mt-3 text-xs text-red-500">Completa emisor, confirmación (5 dígitos) y monto para continuar.</p>
+                      }
+
+                      <div class="mt-5 flex items-center justify-end gap-3">
+                        <button type="button" (click)="resetPaymentForm()" class="inline-flex items-center gap-2 rounded-lg border border-gray-200 dark:border-gray-600 text-gray-700 dark:text-gray-200 text-sm font-medium px-4 py-2 hover:bg-gray-50 dark:hover:bg-white/5 transition-colors">Cancelar</button>
+                        <button type="button" (click)="submitPayment()" class="inline-flex items-center gap-2 rounded-lg bg-primary hover:bg-primary-hover text-white text-sm font-semibold px-4 py-2 transition-colors"><i class="pi pi-save text-xs"></i> Registrar Pago</button>
+                      </div>
+                    </div>
+                  </div>
+                }
+              }
+
+              @case ('verification') {
+                <div class="max-w-2xl space-y-4">
+                  <div class="rounded-xl bg-white dark:bg-card-dark border border-gray-100 dark:border-zinc-600 shadow-sm p-5">
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Buscar por número de referencia</label>
+                    <div class="flex flex-col sm:flex-row gap-2">
+                      <input type="text" inputmode="numeric" maxlength="5" [value]="code()" (input)="onCodeInput($event)" placeholder="Ej: 54892" class="flex-1 rounded-md border border-gray-300 dark:border-zinc-500 bg-white dark:bg-zinc-800 px-3 py-2 text-sm font-mono tracking-wider text-gray-800 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary" />
+                      <button type="button" (click)="verify()" class="inline-flex items-center justify-center gap-2 rounded-lg bg-primary hover:bg-primary-hover text-white text-sm font-semibold px-5 py-2 transition-colors"><i class="pi pi-search text-xs"></i> Buscar pago</button>
+                    </div>
+                    <p class="mt-2 text-xs text-gray-500 dark:text-gray-400"><i class="pi pi-info-circle mr-1"></i>Busca dentro de los pagos registrados. Prueba con <span class="font-semibold">54892</span> o cualquier número de 5 dígitos.</p>
+                    @if (verifyTouched() && code().length !== 5) {
+                      <p class="mt-1 text-xs text-red-500">Ingresa exactamente 5 dígitos.</p>
+                    }
+                  </div>
+
+                  @if (verified() && verifiedPayment(); as p) {
+                    <div class="rounded-xl bg-white dark:bg-card-dark border border-gray-100 dark:border-zinc-600 shadow-sm overflow-hidden">
+                      <div class="px-5 py-3 border-b border-gray-100 dark:border-zinc-600 bg-gray-50 dark:bg-zinc-700/40 flex items-center justify-between gap-2">
+                        <p class="text-sm font-semibold text-gray-800 dark:text-white flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-green-500"></span> Resultado de la consulta</p>
+                        <span class="inline-flex items-center gap-1.5 rounded-md bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300 px-2 py-0.5 text-xs font-semibold"><i class="pi pi-check-circle text-[10px]"></i> Pago localizado</span>
+                      </div>
+                      <div class="p-5 grid sm:grid-cols-2 gap-3">
+                        <div class="flex items-start gap-3 p-3 rounded-lg bg-gray-50 dark:bg-zinc-700/40 border border-gray-100 dark:border-zinc-600">
+                          <span class="p-2 rounded-md bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400"><i class="pi pi-dollar"></i></span>
+                          <div>
+                            <p class="text-xs text-gray-500 dark:text-gray-400">Monto registrado</p>
+                            <p class="text-lg font-bold text-gray-900 dark:text-white">$ {{ p.amount.toLocaleString('en-US') }},00</p>
+                          </div>
+                        </div>
+                        <div class="flex items-start gap-3 p-3 rounded-lg bg-gray-50 dark:bg-zinc-700/40 border border-gray-100 dark:border-zinc-600">
+                          <span class="p-2 rounded-md bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400"><i class="pi pi-user"></i></span>
+                          <div class="min-w-0">
+                            <p class="text-xs text-gray-500 dark:text-gray-400">Emisor</p>
+                            <p class="text-sm font-bold text-gray-900 dark:text-white truncate">{{ p.emisor }}</p>
+                            <p class="text-xs text-gray-500 dark:text-gray-400 truncate">Referencia del pago: 54892</p>
+                          </div>
+                        </div>
+                        <div class="flex items-start gap-3 p-3 rounded-lg bg-gray-50 dark:bg-zinc-700/40 border border-gray-100 dark:border-zinc-600">
+                          <span class="p-2 rounded-md bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400"><i class="pi pi-calendar"></i></span>
+                          <div>
+                            <p class="text-xs text-gray-500 dark:text-gray-400">Fecha de Envío</p>
+                            <p class="text-sm font-bold text-gray-900 dark:text-white">{{ p.date }}</p>
+                          </div>
+                        </div>
+                        <div class="flex items-start gap-3 p-3 rounded-lg bg-gray-50 dark:bg-zinc-700/40 border border-gray-100 dark:border-zinc-600">
+                          <span class="p-2 rounded-md bg-orange-100 dark:bg-orange-900/30 text-orange-600 dark:text-orange-400"><i class="pi pi-building"></i></span>
+                          <div class="min-w-0">
+                            <p class="text-xs text-gray-500 dark:text-gray-400">Pago Asignado a</p>
+                            <p class="text-sm font-bold text-gray-900 dark:text-white truncate">{{ p.provider }}</p>
+                            <span class="inline-flex mt-1 px-2 py-0.5 rounded text-[10px] font-medium bg-gray-200 dark:bg-zinc-600 text-gray-600 dark:text-gray-300">Proveedor</span>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="px-5 py-3 border-t border-gray-100 dark:border-zinc-600 flex items-center justify-between gap-3">
+                        <p class="text-xs text-amber-600 dark:text-amber-400"><i class="pi pi-info-circle mr-1"></i>Resultado simulado de demo.</p>
+                        <button type="button" (click)="resetVerification()" class="text-sm font-medium text-primary hover:underline">Buscar otro</button>
+                      </div>
+                    </div>
+                  }
+                </div>
+              }
+
+              @case ('reports') {
+                <div class="space-y-4">
+                  <div class="rounded-xl bg-white dark:bg-card-dark border border-gray-100 dark:border-zinc-600 shadow-sm p-4 grid sm:grid-cols-2 gap-4">
+                    <div>
+                      <label class="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">Seleccione el Proveedor</label>
+                      <div class="rounded-md border border-gray-300 dark:border-zinc-500 bg-white dark:bg-zinc-800 px-3 py-2 text-sm text-gray-800 dark:text-gray-100">Distribuidora El Sol</div>
+                    </div>
+                    <div>
+                      <label class="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">Periodo</label>
+                      <div class="rounded-md border border-gray-300 dark:border-zinc-500 bg-white dark:bg-zinc-800 px-3 py-2 text-sm text-gray-800 dark:text-gray-100">01/11/2026 - 28/11/2026</div>
+                    </div>
+                  </div>
+
+                  <div class="grid lg:grid-cols-3 gap-4">
+                    <div class="rounded-xl bg-white dark:bg-card-dark border border-gray-100 dark:border-zinc-600 shadow-sm overflow-hidden">
+                      <div class="px-4 py-2.5 bg-gray-50 dark:bg-zinc-700/40 border-b border-gray-200 dark:border-zinc-600 flex items-center gap-2">
+                        <i class="pi pi-info-circle text-primary text-sm"></i>
+                        <p class="text-sm font-medium text-gray-900 dark:text-white">Resumen del Proveedor</p>
+                      </div>
+                      <div class="p-4 space-y-3">
+                        <div>
+                          <p class="text-xs text-gray-500 dark:text-gray-400">Nombre Proveedor</p>
+                          <p class="text-base font-semibold text-gray-900 dark:text-white">Distribuidora El Sol</p>
+                        </div>
+                        <div>
+                          <p class="text-xs text-gray-500 dark:text-gray-400">RIF</p>
+                          <p class="text-sm text-gray-800 dark:text-gray-300">J-12345678-9</p>
+                        </div>
+                        <div class="p-3 rounded-lg border bg-red-50 border-red-100 dark:bg-red-900/20 dark:border-red-800/30">
+                          <p class="text-[11px] uppercase tracking-wider text-red-600 dark:text-red-400">Monto Adeudado Total</p>
+                          <p class="text-2xl font-bold font-mono text-red-700 dark:text-red-400">$ 12.450</p>
+                          <p class="text-xs text-red-500">Requiere atención</p>
+                        </div>
+                        <button type="button" class="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-green-600 hover:bg-green-700 text-white text-sm font-semibold px-4 py-2 transition-colors"><i class="pi pi-download text-xs"></i> Exportar reporte</button>
+                      </div>
+                    </div>
+
+                    <div class="lg:col-span-2 space-y-4">
+                      <div class="grid sm:grid-cols-2 gap-3">
+                        <div class="rounded-lg bg-white dark:bg-card-dark border border-gray-100 dark:border-zinc-600 shadow-sm p-4 flex items-center gap-3">
+                          <span class="p-2 rounded-full bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400"><i class="pi pi-dollar"></i></span>
+                          <div>
+                            <p class="text-[11px] uppercase tracking-wider text-gray-500 dark:text-gray-400">Total Pagado</p>
+                            <p class="text-xl font-bold text-gray-900 dark:text-white">$ 12.070</p>
+                          </div>
+                        </div>
+                        <div class="rounded-lg bg-white dark:bg-card-dark border border-gray-100 dark:border-zinc-600 shadow-sm p-4 flex items-center gap-3">
+                          <span class="p-2 rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400"><i class="pi pi-list"></i></span>
+                          <div>
+                            <p class="text-[11px] uppercase tracking-wider text-gray-500 dark:text-gray-400">Cantidad de Pagos</p>
+                            <p class="text-xl font-bold text-gray-900 dark:text-white">{{ processed() - 134 }}</p>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div class="rounded-xl bg-white dark:bg-card-dark border border-gray-100 dark:border-zinc-600 shadow-sm overflow-hidden">
+                        <div class="px-4 py-2.5 border-b border-gray-200 dark:border-zinc-600 flex items-center justify-between gap-2">
+                          <p class="text-sm font-medium text-gray-900 dark:text-white">Pagos de la Deuda #1042</p>
+                          <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">Activos</span>
+                        </div>
+                        <div class="overflow-x-auto">
+                          <table class="w-full text-left text-sm">
+                            <thead class="bg-gray-50 dark:bg-zinc-700/40 text-[11px] uppercase tracking-wide text-gray-400">
+                              <tr>
+                                <th class="px-4 py-2 font-semibold">Contacto</th>
+                                <th class="px-3 py-2 font-semibold">Fecha</th>
+                                <th class="px-3 py-2 font-semibold">Método</th>
+                                <th class="px-4 py-2 font-semibold text-right">Monto</th>
+                              </tr>
+                            </thead>
+                            <tbody class="text-gray-700 dark:text-gray-200">
+                              @if (lastPayment(); as lp) {
+                                <tr class="border-t border-gray-100 dark:border-zinc-700 bg-green-50/40 dark:bg-green-900/10">
+                                  <td class="px-4 py-2"><span class="text-primary">#{{ lp.id }}</span> {{ lp.emisor }} <span class="ml-1 text-[10px] font-semibold text-green-600 dark:text-green-400">demo</span></td>
+                                  <td class="px-3 py-2 text-gray-500 dark:text-gray-400">Hoy</td>
+                                  <td class="px-3 py-2"><span class="px-1.5 py-0.5 rounded text-[11px] font-medium bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200">{{ lp.method }}</span></td>
+                                  <td class="px-4 py-2 text-right font-semibold">{{ lp.amountLabel }}</td>
+                                </tr>
+                              }
+                              <tr class="border-t border-gray-100 dark:border-zinc-700">
+                                <td class="px-4 py-2"><span class="text-primary">#1042</span> María Pérez</td>
+                                <td class="px-3 py-2 text-gray-500 dark:text-gray-400">12/11/26</td>
+                                <td class="px-3 py-2"><span class="px-1.5 py-0.5 rounded text-[11px] font-medium bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200">Zelle</span></td>
+                                <td class="px-4 py-2 text-right font-semibold">$1.250,00</td>
+                              </tr>
+                              <tr class="border-t border-gray-100 dark:border-zinc-700">
+                                <td class="px-4 py-2"><span class="text-primary">#1041</span> José Díaz</td>
+                                <td class="px-3 py-2 text-gray-500 dark:text-gray-400">10/11/26</td>
+                                <td class="px-3 py-2"><span class="px-1.5 py-0.5 rounded text-[11px] font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">Transfer.</span></td>
+                                <td class="px-4 py-2 text-right font-semibold">$860,00</td>
+                              </tr>
+                              <tr class="border-t border-gray-100 dark:border-zinc-700">
+                                <td class="px-4 py-2"><span class="text-primary">#1040</span> Ana Ruiz</td>
+                                <td class="px-3 py-2 text-gray-500 dark:text-gray-400">08/11/26</td>
+                                <td class="px-3 py-2"><span class="px-1.5 py-0.5 rounded text-[11px] font-medium bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">Efectivo</span></td>
+                                <td class="px-4 py-2 text-right font-semibold">$500,00</td>
+                              </tr>
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              }
+
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-10 flex flex-col sm:flex-row items-center justify-between gap-5 border-t border-white/10 pt-8">
+      <p class="text-sm text-slate-400">
+        <span class="font-semibold text-white">¿Quieres verlo con tus propios proveedores?</span>
+        Preparamos una sesión guiada con tu operación.
+      </p>
+      <a href="#contacto" class="lp-btn lp-btn-white shrink-0">
+        Agendar una demo
+        <i class="pi pi-arrow-right text-xs"></i>
+      </a>
+    </div>
+  </div>
+</section>

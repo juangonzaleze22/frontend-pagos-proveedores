@@ -78,6 +78,7 @@ export class BrandingService {
   private readonly platformId = inject(PLATFORM_ID);
 
   private readonly configState = signal<BrandingConfig>(DEFAULT_BRANDING);
+  private scope: 'platform' | 'organization' = 'platform';
   readonly config = this.configState.asReadonly();
 
   readonly appName = computed(() => this.configState().appName);
@@ -103,17 +104,36 @@ export class BrandingService {
     return `© ${year} Sistema de Gestión de pagos de proveedores. ${this.configState().companyName}.`;
   });
 
-  /** Carga la configuración pública y aplica el tema. Nunca bloquea el arranque por un fallo de red. */
+  /** Carga la marca pública de la plataforma (login). */
+  async initPlatform(): Promise<void> {
+    this.scope = 'platform';
+    await this.fetchConfig('/branding/platform', 'platform');
+  }
+
+  /** Carga la marca de la organización autenticada. */
+  async loadForOrganization(): Promise<void> {
+    this.scope = 'organization';
+    await this.fetchConfig('/branding', 'organization');
+  }
+
+  /** Compatibilidad: arranque inicial usa la marca de plataforma. */
   async init(): Promise<void> {
+    return this.initPlatform();
+  }
+
+  private async fetchConfig(endpoint: string, scope: 'platform' | 'organization'): Promise<void> {
     try {
       const response = await firstValueFrom(
         this.http
-          .get<ApiResponse<BrandingConfig>>(`${environment.apiUrl}/branding`)
+          .get<ApiResponse<BrandingConfig>>(`${environment.apiUrl}${endpoint}`)
           .pipe(
             timeout(4000),
             catchError(() => of(null))
           )
       );
+
+      // Si el usuario inició sesión mientras la petición estaba en curso, no pisar la marca org.
+      if (this.scope !== scope) return;
 
       if (response?.success && response.data) {
         this.configState.set({ ...DEFAULT_BRANDING, ...response.data });
@@ -122,15 +142,34 @@ export class BrandingService {
       // Se mantiene el branding por defecto.
     }
 
-    this.apply();
+    if (this.scope === scope) {
+      this.apply();
+    }
   }
 
+  /** Guarda la marca de la organización. */
   save(formData: FormData): Observable<ApiResponse<BrandingConfig>> {
     return this.http
       .put<ApiResponse<BrandingConfig>>(`${environment.apiUrl}/branding`, formData)
       .pipe(
         tap((response) => {
           if (response?.success && response.data) {
+            this.scope = 'organization';
+            this.configState.set({ ...DEFAULT_BRANDING, ...response.data });
+            this.apply();
+          }
+        })
+      );
+  }
+
+  /** Guarda la marca de la plataforma (solo superadmin). */
+  savePlatform(formData: FormData): Observable<ApiResponse<BrandingConfig>> {
+    return this.http
+      .put<ApiResponse<BrandingConfig>>(`${environment.apiUrl}/branding/platform`, formData)
+      .pipe(
+        tap((response) => {
+          if (response?.success && response.data) {
+            this.scope = 'platform';
             this.configState.set({ ...DEFAULT_BRANDING, ...response.data });
             this.apply();
           }
@@ -139,7 +178,11 @@ export class BrandingService {
   }
 
   reload(): Promise<void> {
-    return this.init();
+    return this.loadForOrganization();
+  }
+
+  reloadPlatform(): Promise<void> {
+    return this.initPlatform();
   }
 
   private resolveAsset(path: string | null | undefined, fallback: string): string {

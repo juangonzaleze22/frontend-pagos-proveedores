@@ -1,0 +1,72 @@
+<header
+  class="landing-nav fixed inset-x-0 top-0 z-50 border-b border-transparent"
+  [class.is-scrolled]="scrolled() || menuOpen()">
+  <nav class="lp-container h-[4.5rem] flex items-center justify-between gap-5" aria-label="Principal">
+    <a href="#" (click)="closeMenu()" class="flex items-center gap-2.5 shrink-0">
+      <span class="lp-brand-mark">
+        <i class="pi pi-wallet text-sm"></i>
+      </span>
+      <span class="lp-display text-white text-[1.05rem] font-bold tracking-[-0.03em]">{{ config.brandName }}</span>
+    </a>
+
+    <div class="hidden lg:flex items-center gap-0.5">
+      @for (link of links; track link.href) {
+        <a [href]="link.href" class="lp-nav-link">
+          {{ link.label }}
+        </a>
+      }
+    </div>
+
+    <div class="flex items-center gap-1.5">
+      <button
+        type="button"
+        (click)="toggleTheme()"
+        class="grid place-items-center h-9 w-9 rounded-lg text-slate-300 hover:text-white hover:bg-white/[0.07] transition-colors"
+        [attr.aria-label]="theme.isDark() ? 'Activar modo claro' : 'Activar modo oscuro'">
+        <i [class]="theme.isDark() ? 'pi pi-sun' : 'pi pi-moon'"></i>
+      </button>
+
+      <a
+        routerLink="/login"
+        class="hidden sm:inline-flex items-center justify-center rounded-lg px-3 py-2 text-[0.82rem] font-semibold text-slate-200 hover:text-white hover:bg-white/[0.07] transition-colors">
+        Iniciar sesión
+      </a>
+
+      <a
+        href="#contacto"
+        class="hidden sm:inline-flex items-center justify-center gap-2 rounded-lg bg-white px-4 py-2.5 text-[0.82rem] font-bold text-[#071426] hover:bg-blue-50 transition-colors">
+        Solicitar demo
+        <i class="pi pi-arrow-right text-[0.65rem]"></i>
+      </a>
+
+      <button
+        type="button"
+        (click)="toggleMenu()"
+        class="lg:hidden grid place-items-center h-9 w-9 rounded-lg text-slate-200 hover:bg-white/[0.07]"
+        [attr.aria-expanded]="menuOpen()"
+        aria-controls="landing-mobile-menu"
+        [attr.aria-label]="menuOpen() ? 'Cerrar menú' : 'Abrir menú'">
+        <i [class]="menuOpen() ? 'pi pi-times' : 'pi pi-bars'"></i>
+      </button>
+    </div>
+  </nav>
+
+  @if (menuOpen()) {
+    <div id="landing-mobile-menu" class="lg:hidden border-t border-white/10 bg-[#071426]">
+      <div class="lp-container py-4 flex flex-col gap-1">
+        @for (link of links; track link.href) {
+          <a [href]="link.href" (click)="closeMenu()" class="px-3 py-2.5 rounded-lg text-sm font-medium text-slate-200 hover:bg-white/[0.06] hover:text-white">
+            {{ link.label }}
+          </a>
+        }
+        <a routerLink="/login" (click)="closeMenu()" class="px-3 py-2.5 rounded-lg text-sm font-medium text-slate-200 hover:bg-white/[0.06] hover:text-white">
+          Iniciar sesión
+        </a>
+        <a href="#contacto" (click)="closeMenu()" class="mt-2 inline-flex items-center justify-center gap-2 rounded-lg bg-white px-4 py-3 text-sm font-bold text-[#071426]">
+          Solicitar demo
+          <i class="pi pi-arrow-right text-xs"></i>
+        </a>
+      </div>
+    </div>
+  }
+</header>

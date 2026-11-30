@@ -1,0 +1,370 @@
+@if (loading()) {
+  <div class="flex items-center justify-center py-20 text-gray-500 dark:text-slate-400">
+    <i class="pi pi-spin pi-spinner mr-2"></i> Cargando organización...
+  </div>
+} @else if (organization(); as org) {
+  <div class="space-y-6">
+    <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-3">
+      <div class="flex items-start gap-3">
+        <p-button icon="pi pi-arrow-left" [text]="true" severity="secondary" (onClick)="goBack()" />
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-2xl font-bold text-gray-900 dark:text-slate-100">{{ org.nombre }}</h1>
+            <p-tag
+              [value]="org.estado === 'ACTIVA' ? 'Activa' : 'Suspendida'"
+              [severity]="org.estado === 'ACTIVA' ? 'success' : 'danger'" />
+          </div>
+          <p class="text-sm text-gray-500 dark:text-slate-400">
+            {{ org.rif || 'Sin RIF' }} · {{ org.emailContacto || 'Sin email de contacto' }}
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-2">
+        <p-button label="Credenciales" icon="pi pi-key" severity="secondary" (onClick)="showCredentials()" />
+        <p-button label="PDF" icon="pi pi-file-pdf" severity="secondary" (onClick)="downloadPdf()" />
+        <p-button
+          label="Restablecer clave"
+          icon="pi pi-refresh"
+          severity="warn"
+          (onClick)="resetCredentials()" />
+        <p-button
+          [label]="org.estado === 'ACTIVA' ? 'Suspender' : 'Activar'"
+          [icon]="org.estado === 'ACTIVA' ? 'pi pi-ban' : 'pi pi-check-circle'"
+          [severity]="org.estado === 'ACTIVA' ? 'danger' : 'success'"
+          (onClick)="toggleStatus()" />
+      </div>
+    </div>
+
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="bg-white dark:bg-slate-900 rounded-lg border border-gray-200 dark:border-slate-700 p-4">
+        <p class="text-xs uppercase tracking-wide text-gray-500 dark:text-slate-400">Usuarios</p>
+        <p class="text-2xl font-bold text-gray-900 dark:text-slate-100">{{ org.metrics.usuarios }}</p>
+      </div>
+      <div class="bg-white dark:bg-slate-900 rounded-lg border border-gray-200 dark:border-slate-700 p-4">
+        <p class="text-xs uppercase tracking-wide text-gray-500 dark:text-slate-400">Proveedores</p>
+        <p class="text-2xl font-bold text-gray-900 dark:text-slate-100">{{ org.metrics.proveedores }}</p>
+      </div>
+      <div class="bg-white dark:bg-slate-900 rounded-lg border border-gray-200 dark:border-slate-700 p-4">
+        <p class="text-xs uppercase tracking-wide text-gray-500 dark:text-slate-400">Suscripción</p>
+        <p-tag
+          class="mt-2"
+          [value]="subscriptionLabel(org.suscripcion?.estadoSemaforo || 'SIN_CONFIGURAR')"
+          [severity]="subscriptionSeverity(org.suscripcion?.estadoSemaforo || 'SIN_CONFIGURAR')" />
+      </div>
+      <div class="bg-white dark:bg-slate-900 rounded-lg border border-gray-200 dark:border-slate-700 p-4">
+        <p class="text-xs uppercase tracking-wide text-gray-500 dark:text-slate-400">Próximo pago</p>
+        <p class="text-lg font-bold text-gray-900 dark:text-slate-100">
+          {{ org.suscripcion?.fechaProximoPago ? (org.suscripcion.fechaProximoPago | date:'dd/MM/yyyy') : 'Sin configurar' }}
+        </p>
+      </div>
+    </div>
+
+    <!-- Suscripción y pagos -->
+    <div [class]="'rounded-xl border shadow-sm overflow-hidden ' + subscriptionBannerClasses(org.suscripcion?.estadoSemaforo || 'SIN_CONFIGURAR')">
+      <div class="p-5 flex flex-col xl:flex-row xl:items-center gap-5">
+        <div class="flex items-start gap-3 xl:w-64 shrink-0">
+          <span
+            [class]="'h-12 w-12 rounded-full flex items-center justify-center shrink-0 ' + subscriptionIconClasses(org.suscripcion?.estadoSemaforo || 'SIN_CONFIGURAR')">
+            <i class="pi pi-calendar text-xl"></i>
+          </span>
+          <div class="min-w-0">
+            <h2 class="text-base font-bold text-gray-900 dark:text-slate-100">Suscripción y pagos</h2>
+            <div class="flex items-center gap-2 mt-1 flex-wrap">
+              <p-tag
+                [value]="subscriptionLabel(org.suscripcion?.estadoSemaforo || 'SIN_CONFIGURAR')"
+                [severity]="subscriptionSeverity(org.suscripcion?.estadoSemaforo || 'SIN_CONFIGURAR')" />
+              @if (org.suscripcion?.pagoPendiente) {
+                <span class="text-xs font-medium text-blue-600 dark:text-blue-300">Comprobante por validar</span>
+              }
+            </div>
+            <p class="text-xs text-gray-500 dark:text-slate-400 mt-1">{{ subscriptionDaysText() }}</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 flex-1">
+          <div class="rounded-lg bg-white/80 dark:bg-slate-900/70 border border-gray-200/70 dark:border-slate-700/70 px-4 py-3">
+            <p class="text-[11px] uppercase tracking-wide text-gray-500 dark:text-slate-400">Monto mensual</p>
+            <p class="text-2xl font-bold text-gray-900 dark:text-slate-100">
+              ${{ org.suscripcion?.monto | number:'1.2-2' }}
+            </p>
+          </div>
+          <div class="rounded-lg bg-white/80 dark:bg-slate-900/70 border border-gray-200/70 dark:border-slate-700/70 px-4 py-3">
+            <p class="text-[11px] uppercase tracking-wide text-gray-500 dark:text-slate-400">Próximo pago</p>
+            <p class="text-lg font-bold text-gray-900 dark:text-slate-100">
+              {{ org.suscripcion?.fechaProximoPago ? (org.suscripcion.fechaProximoPago | date:'dd/MM/yyyy') : 'Sin configurar' }}
+            </p>
+          </div>
+          <div class="rounded-lg bg-white/80 dark:bg-slate-900/70 border border-gray-200/70 dark:border-slate-700/70 px-4 py-3">
+            <p class="text-[11px] uppercase tracking-wide text-gray-500 dark:text-slate-400">Días de gracia</p>
+            <p class="text-2xl font-bold text-gray-900 dark:text-slate-100">
+              {{ org.suscripcion?.diasGracia ?? '-' }} <span class="text-sm font-medium text-gray-500 dark:text-slate-400">días</span>
+            </p>
+          </div>
+          <div class="rounded-lg bg-white/80 dark:bg-slate-900/70 border border-gray-200/70 dark:border-slate-700/70 px-4 py-3">
+            <p class="text-[11px] uppercase tracking-wide text-gray-500 dark:text-slate-400">Días de aviso</p>
+            <p class="text-2xl font-bold text-gray-900 dark:text-slate-100">
+              {{ org.suscripcion?.diasAviso ?? '-' }} <span class="text-sm font-medium text-gray-500 dark:text-slate-400">días</span>
+            </p>
+          </div>
+        </div>
+
+        <div class="xl:shrink-0">
+          <p-button label="Editar suscripción" icon="pi pi-pencil" (onClick)="openEditSubscription()" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Historial de pagos -->
+    <div class="bg-white dark:bg-slate-900 rounded-lg border border-gray-200 dark:border-slate-700 p-4">
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <div>
+          <p class="text-sm font-semibold text-gray-900 dark:text-slate-100">Historial de pagos</p>
+          <p class="text-xs text-gray-500 dark:text-slate-400">Comprobantes de suscripción enviados por la organización.</p>
+        </div>
+        @if (subscriptionData(); as sub) {
+          <span class="text-xs font-medium text-gray-500 dark:text-slate-400">
+            {{ sub.pagos?.length || 0 }} pago(s)
+          </span>
+        }
+      </div>
+
+      @if (subscriptionData(); as sub) {
+        <p-table [value]="sub.pagos" [loading]="subscriptionLoading()" responsiveLayout="scroll">
+          <ng-template pTemplate="header">
+            <tr>
+              <th>Fecha pago</th>
+              <th class="text-right">Monto</th>
+              <th>Método</th>
+              <th>Referencia</th>
+              <th>Comprobantes</th>
+              <th class="text-center">Estado</th>
+              <th class="text-center">Acciones</th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-payment>
+            <tr>
+              <td>{{ payment.fechaPago | date:'dd/MM/yyyy' }}</td>
+              <td class="text-right">${{ payment.monto | number:'1.2-2' }}</td>
+              <td>{{ payment.metodo }}</td>
+              <td class="text-gray-600 dark:text-slate-300">{{ payment.referencia || '-' }}</td>
+              <td>
+                @if (payment.comprobantes?.length) {
+                  @for (url of payment.comprobantes; track url; let i = $index) {
+                    <a [href]="url" target="_blank" rel="noopener" class="text-primary text-xs underline mr-2">
+                      Archivo {{ i + 1 }}
+                    </a>
+                  }
+                } @else {
+                  <span class="text-xs text-gray-400">Sin archivo</span>
+                }
+              </td>
+              <td class="text-center">
+                <p-tag
+                  [value]="payment.estado"
+                  [severity]="payment.estado === 'APROBADO' ? 'success' : payment.estado === 'RECHAZADO' ? 'danger' : 'info'" />
+                @if (payment.motivoRechazo) {
+                  <span class="block text-xs text-red-600 mt-1">{{ payment.motivoRechazo }}</span>
+                }
+              </td>
+              <td>
+                @if (payment.estado === 'PENDIENTE') {
+                  <div class="flex items-center justify-center gap-1">
+                    <p-button icon="pi pi-check" [text]="true" severity="success" pTooltip="Aprobar" (onClick)="approvePayment(payment)" />
+                    <p-button icon="pi pi-times" [text]="true" severity="danger" pTooltip="Rechazar" (onClick)="rejectPayment(payment)" />
+                  </div>
+                } @else {
+                  <span class="text-xs text-gray-400">Revisado</span>
+                }
+              </td>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="emptymessage">
+            <tr><td colspan="7" class="text-center text-gray-500 dark:text-slate-400 py-6">Sin pagos de suscripción todavía.</td></tr>
+          </ng-template>
+        </p-table>
+      }
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <div class="bg-white dark:bg-slate-900 rounded-lg border border-gray-200 dark:border-slate-700 p-4">
+        <p class="text-sm font-semibold text-gray-900 dark:text-slate-100 mb-3">Administrador principal</p>
+        @if (org.adminPrincipal) {
+          <p class="text-sm text-gray-800 dark:text-slate-100">{{ org.adminPrincipal.nombre }}</p>
+          <p class="text-sm text-gray-500 dark:text-slate-400">{{ org.adminPrincipal.email }}</p>
+          <p-tag
+            class="mt-2 inline-block"
+            [value]="org.adminPrincipal.activo ? 'Activo' : 'Inactivo'"
+            [severity]="org.adminPrincipal.activo ? 'success' : 'danger'" />
+        } @else {
+          <p class="text-sm text-gray-500 dark:text-slate-400">Sin administrador asignado.</p>
+        }
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 rounded-lg border border-gray-200 dark:border-slate-700 p-4">
+        <p class="text-sm font-semibold text-gray-900 dark:text-slate-100 mb-3">Contacto</p>
+        <p class="text-sm text-gray-700 dark:text-slate-200">Email: {{ org.emailContacto || '-' }}</p>
+        <p class="text-sm text-gray-700 dark:text-slate-200">Teléfono: {{ org.telefono || '-' }}</p>
+        <p class="text-sm text-gray-700 dark:text-slate-200">Creada: {{ org.createdAt | date:'dd/MM/yyyy' }}</p>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 rounded-lg border border-gray-200 dark:border-slate-700 p-4">
+        <p class="text-sm font-semibold text-gray-900 dark:text-slate-100 mb-3">Apariencia</p>
+        @if (org.branding) {
+          <p class="text-sm text-gray-700 dark:text-slate-200">{{ org.branding.appName }}</p>
+          <p class="text-sm text-gray-500 dark:text-slate-400">{{ org.branding.companyName }}</p>
+          <div class="flex items-center gap-2 mt-3">
+            <span class="w-5 h-5 rounded-full border" [style.background]="org.branding.primaryColor"></span>
+            <span class="w-5 h-5 rounded-full border" [style.background]="org.branding.accentColor"></span>
+          </div>
+        } @else {
+          <p class="text-sm text-gray-500 dark:text-slate-400">Sin configuración de marca.</p>
+        }
+      </div>
+    </div>
+
+    <div class="bg-white dark:bg-slate-900 rounded-lg border border-gray-200 dark:border-slate-700 p-4">
+      <p class="text-sm font-semibold text-gray-900 dark:text-slate-100 mb-3">Usuarios de la organización</p>
+      <p-table [value]="org.usuarios" responsiveLayout="scroll">
+        <ng-template pTemplate="header">
+          <tr>
+            <th>Nombre</th>
+            <th>Email</th>
+            <th>Rol</th>
+            <th class="text-center">Estado</th>
+            <th>Alta</th>
+            <th class="text-center">Acciones</th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-user>
+          <tr>
+            <td class="font-medium text-gray-900 dark:text-slate-100">{{ user.nombre }}</td>
+            <td class="text-gray-600 dark:text-slate-300">{{ user.email }}</td>
+            <td>{{ user.rol.nombre }}</td>
+            <td class="text-center">
+              <p-tag [value]="user.activo ? 'Activo' : 'Inactivo'" [severity]="user.activo ? 'success' : 'danger'" />
+            </td>
+            <td class="text-gray-500 dark:text-slate-400">{{ user.createdAt | date:'dd/MM/yyyy' }}</td>
+            <td class="text-center">
+              <p-button
+                icon="pi pi-key"
+                [text]="true"
+                severity="secondary"
+                pTooltip="Restablecer contraseña"
+                (onClick)="resetUserPassword(user)" />
+            </td>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="emptymessage">
+          <tr><td colspan="6" class="text-center text-gray-500 dark:text-slate-400 py-6">Sin usuarios.</td></tr>
+        </ng-template>
+      </p-table>
+    </div>
+  </div>
+}
+
+<p-dialog
+  header="Credenciales de acceso"
+  [(visible)]="credentialsVisible"
+  [modal]="true"
+  [style]="{ width: '560px', maxWidth: '95vw' }">
+  @if (credentials(); as creds) {
+    <div class="space-y-4 pt-2">
+      <div class="rounded-lg bg-blue-50 border border-blue-100 p-4">
+        <p class="text-sm font-semibold text-blue-900">{{ creds.organizacionNombre }}</p>
+        <p class="text-xs text-blue-700">Contraseña temporal vigente. Puedes descargar el PDF cuando lo necesites.</p>
+      </div>
+      <div>
+        <p class="text-xs uppercase tracking-wide text-gray-500 dark:text-slate-400 mb-2">Usuarios generados</p>
+        <p-table [value]="creds.usuarios" responsiveLayout="scroll">
+          <ng-template pTemplate="header">
+            <tr>
+              <th>Rol</th>
+              <th>Usuario</th>
+              <th>Contraseña temporal</th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-user>
+            <tr>
+              <td class="text-xs font-semibold text-gray-700 dark:text-slate-200">{{ user.rolNombre }}</td>
+              <td>
+                <span class="block text-sm text-gray-900 dark:text-slate-100">{{ user.nombre }}</span>
+                <span class="block text-xs text-gray-500 dark:text-slate-400">{{ user.email }}</span>
+              </td>
+              <td>
+                <div class="flex items-center gap-2">
+                  <span class="font-mono text-xs text-gray-900 dark:text-slate-100">{{ user.temporaryPassword }}</span>
+                  <p-button icon="pi pi-copy" [text]="true" [rounded]="true" (onClick)="copy(user.temporaryPassword)" />
+                </div>
+              </td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </div>
+      <div>
+        <label class="block text-xs uppercase tracking-wide text-gray-500 dark:text-slate-400 mb-1">URL de acceso</label>
+        <div class="flex gap-2">
+          <input pInputText class="flex-1" [value]="creds.loginUrl" readonly />
+          <p-button icon="pi pi-copy" [text]="true" (onClick)="copy(creds.loginUrl)" />
+        </div>
+      </div>
+    </div>
+  }
+  <ng-template pTemplate="footer">
+    <p-button label="Cerrar" severity="secondary" [text]="true" (onClick)="credentialsVisible = false" />
+    <p-button label="Descargar PDF" icon="pi pi-file-pdf" (onClick)="downloadPdf()" />
+  </ng-template>
+</p-dialog>
+
+<p-dialog
+  header="Editar suscripción"
+  [(visible)]="editSubscriptionVisible"
+  [modal]="true"
+  [style]="{ width: '460px', maxWidth: '95vw' }">
+  <div class="space-y-4 pt-2">
+    <div>
+      <label class="block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1">Monto mensual (USD)</label>
+      <input pInputText type="number" min="0" class="w-full" [(ngModel)]="subscriptionForm.monto" />
+    </div>
+    <div>
+      <label class="block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1">Próximo vencimiento</label>
+      <input pInputText type="date" class="w-full" [(ngModel)]="subscriptionForm.fechaProximoPago" />
+    </div>
+    <div class="grid grid-cols-2 gap-3">
+      <div>
+        <label class="block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1">Días de gracia</label>
+        <input pInputText type="number" min="0" class="w-full" [(ngModel)]="subscriptionForm.diasGracia" />
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1">Días de aviso</label>
+        <input pInputText type="number" min="0" class="w-full" [(ngModel)]="subscriptionForm.diasAviso" />
+      </div>
+    </div>
+  </div>
+  <ng-template pTemplate="footer">
+    <p-button label="Cancelar" severity="secondary" [text]="true" (onClick)="editSubscriptionVisible = false" />
+    <p-button label="Guardar" icon="pi pi-check" (onClick)="saveSubscription()" />
+  </ng-template>
+</p-dialog>
+
+<p-dialog
+  header="Contraseña temporal"
+  [(visible)]="userPasswordVisible"
+  [modal]="true"
+  [style]="{ width: '460px', maxWidth: '95vw' }">
+  @if (temporaryUserPassword(); as temp) {
+    <div class="space-y-3 pt-2">
+      <p class="text-sm text-gray-600 dark:text-slate-300">
+        Nueva contraseña para <strong>{{ temp.user.nombre }}</strong> ({{ temp.user.email }}).
+        Compártela una sola vez.
+      </p>
+      <div class="flex gap-2">
+        <input pInputText class="flex-1 font-mono" [value]="temp.password" readonly />
+        <p-button icon="pi pi-copy" [text]="true" (onClick)="copy(temp.password)" />
+      </div>
+    </div>
+  }
+  <ng-template pTemplate="footer">
+    <p-button label="Cerrar" (onClick)="userPasswordVisible = false" />
+  </ng-template>
+</p-dialog>

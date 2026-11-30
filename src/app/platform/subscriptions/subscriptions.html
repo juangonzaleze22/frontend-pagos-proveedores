@@ -1,0 +1,398 @@
+<div class="space-y-6">
+  <div>
+    <h1 class="text-2xl font-bold text-gray-900 dark:text-slate-100">Suscripciones</h1>
+    <p class="text-sm text-gray-500 dark:text-slate-400">Semáforo de vencimientos y validación de comprobantes de pago.</p>
+  </div>
+
+  @if (subscriptions(); as subs) {
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="bg-white dark:bg-slate-900 rounded-lg border border-gray-200 dark:border-slate-700 p-4">
+        <p class="text-xs uppercase tracking-wide text-gray-500 dark:text-slate-400">Al día</p>
+        <p class="text-2xl font-bold text-emerald-600">{{ subs.summary.alDia }}</p>
+      </div>
+      <div class="bg-white dark:bg-slate-900 rounded-lg border border-gray-200 dark:border-slate-700 p-4">
+        <p class="text-xs uppercase tracking-wide text-gray-500 dark:text-slate-400">Por vencer</p>
+        <p class="text-2xl font-bold text-amber-600">{{ subs.summary.porVencer }}</p>
+      </div>
+      <div class="bg-white dark:bg-slate-900 rounded-lg border border-gray-200 dark:border-slate-700 p-4">
+        <p class="text-xs uppercase tracking-wide text-gray-500 dark:text-slate-400">Vencidas</p>
+        <p class="text-2xl font-bold text-red-600">{{ subs.summary.vencidas }}</p>
+      </div>
+      <div class="bg-white dark:bg-slate-900 rounded-lg border border-gray-200 dark:border-slate-700 p-4">
+        <p class="text-xs uppercase tracking-wide text-gray-500 dark:text-slate-400">Pagos por validar</p>
+        <p class="text-2xl font-bold text-blue-600">{{ subs.summary.pagosPendientes }}</p>
+      </div>
+    </div>
+  }
+
+  <div class="bg-white dark:bg-slate-900 rounded-lg border border-gray-200 dark:border-slate-700 p-4">
+    <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-3">
+      <div>
+        <p class="text-sm font-semibold text-gray-900 dark:text-slate-100">Configuración global de pagos</p>
+        <p class="text-xs text-gray-500 dark:text-slate-400">Estos datos aplican a todas las organizaciones.</p>
+      </div>
+      <div class="flex flex-col sm:flex-row gap-2 sm:items-end">
+        <div>
+          <label class="block text-xs text-gray-500 dark:text-slate-400 mb-1">Tasa de cambio (Bs por USD)</label>
+          <input pInputText type="number" min="0" step="0.0001" class="w-44" [(ngModel)]="tasaCambioBs" />
+        </div>
+        <p-button
+          label="Tasa BCV"
+          icon="pi pi-refresh"
+          severity="secondary"
+          [loading]="syncingBcv"
+          (onClick)="syncBcvRate()" />
+        <p-button label="Guardar tasa" icon="pi pi-save" [loading]="savingRate" (onClick)="saveRate()" />
+        <p-button label="Métodos de pago" icon="pi pi-credit-card" severity="secondary" (onClick)="openMethods()" />
+      </div>
+    </div>
+    @if (methods().length) {
+      <div class="flex flex-wrap gap-2 mt-3">
+        @for (method of methods(); track method.id) {
+          <span class="inline-flex items-center gap-2 rounded-full bg-gray-100 dark:bg-slate-800 px-3 py-1 text-xs text-gray-700 dark:text-slate-200">
+            @if (bankLogo(method.banco); as logo) {
+              <img [src]="logo" [alt]="bankLabel(method.banco)" class="h-4 w-4 object-contain rounded-sm bg-white p-0.5" />
+            } @else {
+              <i class="pi pi-credit-card"></i>
+            }
+            {{ methodTypeLabel(method.tipo) }}
+            @if (method.banco) { · {{ bankLabel(method.banco) }} }
+            @if (method.cuenta) { · {{ method.cuenta }} }
+            @if (method.telefono) { · {{ method.telefono }} }
+            @if (method.email) { · {{ method.email }} }
+            @if (!method.activo) { (inactivo) }
+          </span>
+        }
+      </div>
+    } @else {
+      <p class="text-xs text-amber-700 dark:text-amber-400 mt-3">No hay métodos de pago globales configurados.</p>
+    }
+  </div>
+
+  <div class="bg-white dark:bg-slate-900 rounded-lg border border-gray-200 dark:border-slate-700 p-4">
+    <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-3">
+      <div>
+        <p class="text-sm font-semibold text-gray-900 dark:text-slate-100">Plan de suscripción</p>
+        <p class="text-xs text-gray-500 dark:text-slate-400">
+          Precio y condiciones por defecto. Al crear una organización, el monto se mostrará bloqueado con este valor.
+        </p>
+      </div>
+      <div class="flex flex-col sm:flex-row gap-2 sm:items-end">
+        <div>
+          <label class="block text-xs text-gray-500 dark:text-slate-400 mb-1">Precio mensual (USD)</label>
+          <input pInputText type="number" min="0" step="0.01" class="w-40" [(ngModel)]="plan.monto" />
+        </div>
+        <div>
+          <label class="block text-xs text-gray-500 dark:text-slate-400 mb-1">Días de gracia</label>
+          <input pInputText type="number" min="0" class="w-28" [(ngModel)]="plan.diasGracia" />
+        </div>
+        <div>
+          <label class="block text-xs text-gray-500 dark:text-slate-400 mb-1">Días de aviso</label>
+          <input pInputText type="number" min="0" class="w-28" [(ngModel)]="plan.diasAviso" />
+        </div>
+        <p-button label="Guardar plan" icon="pi pi-save" [loading]="savingPlan" (onClick)="savePlan()" />
+      </div>
+    </div>
+    <p class="text-xs text-gray-500 dark:text-slate-400 mt-3">
+      Plan actual: <strong>${{ plan.monto | number:'1.2-2' }}</strong> mensual ·
+      {{ plan.diasGracia }} día(s) de gracia · aviso {{ plan.diasAviso }} día(s) antes.
+    </p>
+  </div>
+
+  <div class="bg-white dark:bg-slate-900 rounded-lg border border-gray-200 dark:border-slate-700 p-4">
+    <div class="flex flex-col md:flex-row gap-3 mb-4">
+      <div class="flex-1">
+        <p-iconfield iconPosition="left" class="w-full">
+          <p-inputicon>
+            <i class="pi pi-search"></i>
+          </p-inputicon>
+          <input
+            pInputText
+            class="w-full"
+            placeholder="Buscar organización o referencia"
+            [(ngModel)]="search"
+            (keyup.enter)="applyFilters()" />
+        </p-iconfield>
+      </div>
+      <p-select
+        class="min-w-[180px]"
+        [options]="statusOptions"
+        optionLabel="label"
+        optionValue="value"
+        [(ngModel)]="estadoSuscripcion"
+        placeholder="Estado suscripción" />
+      <p-button label="Filtrar" icon="pi pi-filter" severity="secondary" (onClick)="applyFilters()" />
+    </div>
+  </div>
+
+  <div class="bg-white dark:bg-slate-900 rounded-lg border border-gray-200 dark:border-slate-700 p-4">
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-3">
+      <p class="text-sm font-semibold text-gray-900 dark:text-slate-100">Comprobantes de pago</p>
+      <p-select
+        class="min-w-[180px]"
+        [options]="paymentStatusOptions"
+        optionLabel="label"
+        optionValue="value"
+        [(ngModel)]="estadoPago"
+        (onChange)="loadPayments()" />
+    </div>
+
+    <p-table [value]="payments()?.data || []" [loading]="loadingPayments()" responsiveLayout="scroll">
+      <ng-template pTemplate="header">
+        <tr>
+          <th>Organización</th>
+          <th>Fecha pago</th>
+          <th class="text-right">Monto</th>
+          <th>Método</th>
+          <th>Referencia</th>
+          <th>Comprobantes</th>
+          <th class="text-center">Estado</th>
+          <th class="text-center">Acciones</th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-payment>
+        <tr>
+          <td class="font-medium text-gray-900 dark:text-slate-100">{{ payment.organizacionNombre || payment.organizacionId }}</td>
+          <td>{{ payment.fechaPago | date:'dd/MM/yyyy' }}</td>
+          <td class="text-right">${{ payment.monto | number:'1.2-2' }}</td>
+          <td>{{ payment.metodo }}</td>
+          <td class="text-gray-600 dark:text-slate-300">{{ payment.referencia || '-' }}</td>
+          <td>
+            @if (payment.comprobantes?.length) {
+              @for (url of payment.comprobantes; track url; let i = $index) {
+                <a [href]="url" target="_blank" rel="noopener" class="text-primary text-xs underline mr-2">
+                  Archivo {{ i + 1 }}
+                </a>
+              }
+            } @else {
+              <span class="text-xs text-gray-400">Sin archivo</span>
+            }
+          </td>
+          <td class="text-center">
+            <p-tag [value]="payment.estado" [severity]="paymentSeverity(payment.estado)" />
+            @if (payment.motivoRechazo) {
+              <span class="block text-xs text-red-600 mt-1">{{ payment.motivoRechazo }}</span>
+            }
+          </td>
+          <td>
+            @if (payment.estado === 'PENDIENTE') {
+              <div class="flex items-center justify-center gap-1">
+                <p-button icon="pi pi-check" [text]="true" severity="success" pTooltip="Aprobar" (onClick)="approve(payment)" />
+                <p-button icon="pi pi-times" [text]="true" severity="danger" pTooltip="Rechazar" (onClick)="reject(payment)" />
+              </div>
+            } @else {
+              <span class="text-xs text-gray-400">Revisado</span>
+            }
+          </td>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="emptymessage">
+        <tr><td colspan="8" class="text-center text-gray-500 dark:text-slate-400 py-8">No hay comprobantes en este filtro.</td></tr>
+      </ng-template>
+    </p-table>
+  </div>
+
+  <div class="bg-white dark:bg-slate-900 rounded-lg border border-gray-200 dark:border-slate-700 p-4">
+    <p class="text-sm font-semibold text-gray-900 dark:text-slate-100 mb-3">Estado de organizaciones</p>
+    <p-table [value]="subscriptions()?.data || []" [loading]="loadingSubscriptions()" responsiveLayout="scroll">
+      <ng-template pTemplate="header">
+        <tr>
+          <th>Organización</th>
+          <th>Próximo pago</th>
+          <th class="text-right">Monto</th>
+          <th class="text-center">Días</th>
+          <th class="text-center">Semáforo</th>
+          <th class="text-center">Comprobantes pendientes</th>
+          <th class="text-center">Acciones</th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-org>
+        <tr>
+          <td>
+            <span class="block font-medium text-gray-900 dark:text-slate-100">{{ org.nombre }}</span>
+            <span class="block text-xs text-gray-500 dark:text-slate-400">{{ org.rif || 'Sin RIF' }}</span>
+          </td>
+          <td>{{ org.suscripcion.fechaProximoPago ? (org.suscripcion.fechaProximoPago | date:'dd/MM/yyyy') : 'Sin configurar' }}</td>
+          <td class="text-right">${{ org.suscripcion.monto | number:'1.2-2' }}</td>
+          <td class="text-center">{{ org.suscripcion.diasParaVencimiento ?? '-' }}</td>
+          <td class="text-center">
+            <p-tag
+              [value]="subscriptionLabel(org.suscripcion.estadoSemaforo)"
+              [severity]="subscriptionSeverity(org.suscripcion.estadoSemaforo)" />
+          </td>
+          <td class="text-center">{{ org.pagosPendientes }}</td>
+          <td class="text-center">
+            <a [routerLink]="['/platform/organizations', org.id]" class="text-primary text-sm underline">Ver detalle</a>
+          </td>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="emptymessage">
+        <tr><td colspan="7" class="text-center text-gray-500 dark:text-slate-400 py-8">No hay organizaciones en este filtro.</td></tr>
+      </ng-template>
+    </p-table>
+  </div>
+</div>
+
+
+<p-dialog
+  header="Métodos de pago globales"
+  [(visible)]="methodsVisible"
+  [modal]="true"
+  [style]="{ width: '760px', maxWidth: '96vw' }">
+  <div class="space-y-4 pt-2">
+    <p class="text-xs text-gray-500 dark:text-slate-400">
+      Estos métodos aparecerán en el formulario de comprobante de todas las organizaciones.
+    </p>
+    @for (method of methodsForm; track $index; let i = $index) {
+      <p-panel [toggleable]="true" [toggler]="'header'" styleClass="mb-3">
+        <ng-template pTemplate="header">
+          <div class="flex w-full items-center justify-between gap-2 pr-1">
+            <span class="text-sm font-semibold text-gray-900 dark:text-slate-100">
+              Método {{ i + 1 }} · {{ methodTypeLabel(method.tipo) }}
+            </span>
+            <div class="flex items-center gap-1">
+              <p-button
+                icon="pi pi-arrow-up"
+                [text]="true"
+                [rounded]="true"
+                severity="secondary"
+                pTooltip="Subir"
+                [disabled]="i === 0"
+                (onClick)="$event.stopPropagation(); moveMethod(i, -1)" />
+              <p-button
+                icon="pi pi-arrow-down"
+                [text]="true"
+                [rounded]="true"
+                severity="secondary"
+                pTooltip="Bajar"
+                [disabled]="i === methodsForm.length - 1"
+                (onClick)="$event.stopPropagation(); moveMethod(i, 1)" />
+              <p-button
+                icon="pi pi-trash"
+                [text]="true"
+                [rounded]="true"
+                severity="danger"
+                pTooltip="Eliminar"
+                (onClick)="$event.stopPropagation(); removeMethod(i)" />
+            </div>
+          </div>
+        </ng-template>
+        <div class="space-y-3">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs text-gray-600 dark:text-slate-300 mb-1">Tipo</label>
+            <p-select
+              class="w-full"
+              [options]="methodTypeOptions"
+              optionLabel="label"
+              optionValue="value"
+              [(ngModel)]="method.tipo" />
+          </div>
+
+          @if (isFieldVisible(method.tipo, 'banco')) {
+            <div class="md:col-span-2">
+              <label class="block text-xs text-gray-600 dark:text-slate-300 mb-1">Banco</label>
+              <p-select
+                class="w-full"
+                [options]="banks"
+                optionLabel="name"
+                optionValue="code"
+                [filter]="true"
+                filterBy="code,name"
+                placeholder="Buscar banco por nombre o código"
+                [showClear]="true"
+                appendTo="body"
+                [(ngModel)]="method.banco">
+                <ng-template let-bank pTemplate="item">
+                  <div class="flex items-center gap-2">
+                    <span class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded bg-white p-0.5">
+                      <img [src]="bank.logo" [alt]="bank.name" class="h-full w-full object-contain" />
+                    </span>
+                    <span class="font-mono text-xs text-gray-500 dark:text-slate-400">{{ bank.code }}</span>
+                    <span class="truncate">{{ bank.name }}</span>
+                  </div>
+                </ng-template>
+                <ng-template let-bank pTemplate="selectedItem">
+                  @if (bank) {
+                    <div class="flex items-center gap-2">
+                      <span class="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded bg-white p-0.5">
+                        <img [src]="bank.logo" [alt]="bank.name" class="h-full w-full object-contain" />
+                      </span>
+                      <span class="font-mono text-xs text-gray-500 dark:text-slate-400">{{ bank.code }}</span>
+                      <span class="truncate">{{ bank.name }}</span>
+                    </div>
+                  }
+                </ng-template>
+              </p-select>
+            </div>
+          }
+
+          @if (isFieldVisible(method.tipo, 'cuenta')) {
+            <div>
+              <label class="block text-xs text-gray-600 dark:text-slate-300 mb-1">Cuenta</label>
+              <input pInputText class="w-full" [(ngModel)]="method.cuenta" placeholder="Número de cuenta" />
+            </div>
+          }
+
+          @if (isFieldVisible(method.tipo, 'titular')) {
+            <div>
+              <label class="block text-xs text-gray-600 dark:text-slate-300 mb-1">Titular</label>
+              <input pInputText class="w-full" [(ngModel)]="method.titular" />
+            </div>
+          }
+
+          @if (isFieldVisible(method.tipo, 'cedula')) {
+            <div>
+              <label class="block text-xs text-gray-600 dark:text-slate-300 mb-1">Cédula / RIF</label>
+              <input pInputText class="w-full" [(ngModel)]="method.cedula" />
+            </div>
+          }
+
+          @if (isFieldVisible(method.tipo, 'telefono')) {
+            <div>
+              <label class="block text-xs text-gray-600 dark:text-slate-300 mb-1">Teléfono</label>
+              <input pInputText class="w-full" [(ngModel)]="method.telefono" placeholder="Ej. 04141234567" />
+            </div>
+          }
+
+          @if (isFieldVisible(method.tipo, 'email')) {
+            <div>
+              <label class="block text-xs text-gray-600 dark:text-slate-300 mb-1">Email</label>
+              <input pInputText class="w-full" [(ngModel)]="method.email" />
+            </div>
+          }
+
+          @if (isFieldVisible(method.tipo, 'instrucciones')) {
+            <div class="md:col-span-2">
+              <label class="block text-xs text-gray-600 dark:text-slate-300 mb-1">Instrucciones</label>
+              <input pInputText class="w-full" [(ngModel)]="method.instrucciones" />
+            </div>
+          }
+        </div>
+        @if (method.tipo === 'PAGO_MOVIL') {
+          <p class="text-xs text-gray-500 dark:text-slate-400">
+            Pago Móvil usa banco, teléfono, cédula/RIF y titular.
+          </p>
+        } @else if (method.tipo === 'TRANSFER') {
+          <p class="text-xs text-gray-500 dark:text-slate-400">
+            Transferencia usa banco, número de cuenta, titular y cédula/RIF.
+          </p>
+        } @else if (method.tipo === 'ZELLE') {
+          <p class="text-xs text-gray-500 dark:text-slate-400">
+            Zelle usa email/ID y titular.
+          </p>
+        }
+        <label class="flex items-center gap-2 text-xs text-gray-600 dark:text-slate-300">
+          <input type="checkbox" [(ngModel)]="method.activo" />
+          Activo
+        </label>
+        </div>
+      </p-panel>
+    }
+    <p-button label="Agregar método" icon="pi pi-plus" severity="secondary" [text]="true" (onClick)="addMethod()" />
+  </div>
+  <ng-template pTemplate="footer">
+    <p-button label="Cancelar" severity="secondary" [text]="true" (onClick)="methodsVisible = false" />
+    <p-button label="Guardar métodos" icon="pi pi-check" (onClick)="saveMethods()" />
+  </ng-template>
+</p-dialog>

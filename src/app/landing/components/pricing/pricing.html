@@ -1,0 +1,78 @@
+<section id="precios" class="lp-section lp-section-line bg-[var(--lp-surface)]">
+  <div class="lp-container">
+    <div class="grid lg:grid-cols-12 gap-10 lg:gap-16 items-center">
+      <div class="lg:col-span-5">
+        <span class="lp-kicker">Precio</span>
+        <h2 class="lp-h2 mt-4 text-[var(--lp-ink)]">
+          Un plan claro para ordenar toda la operación
+        </h2>
+        <p class="lp-lead mt-5">
+          Sin módulos separados ni funcionalidades escondidas. La suscripción incluye las
+          herramientas que tu equipo usa para registrar, consultar y reportar.
+        </p>
+
+        <ul class="lp-check-list mt-7">
+          <li>
+            <i class="pi pi-check-circle"></i>
+            <span>Acceso para administradores, supervisores y cajeros.</span>
+          </li>
+          <li>
+            <i class="pi pi-check-circle"></i>
+            <span>Acompañamiento para cargar proveedores y saldos iniciales.</span>
+          </li>
+          <li>
+            <i class="pi pi-check-circle"></i>
+            <span>Una experiencia con el logo, los colores y los textos de tu empresa.</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="lg:col-span-7">
+        <div class="relative overflow-hidden rounded-3xl border border-[var(--lp-line)] bg-[var(--lp-bg)] p-7 sm:p-9 shadow-xl shadow-slate-900/5">
+          <div class="absolute -top-24 -right-24 h-64 w-64 rounded-full bg-blue-500/10 blur-3xl pointer-events-none"></div>
+
+          <div class="relative flex flex-col sm:flex-row sm:items-start justify-between gap-5">
+            <div>
+              <span class="lp-pill lp-pill-blue">
+                <i class="pi pi-bolt text-[0.6rem]"></i>
+                {{ config.plan.name }}
+              </span>
+              <p class="mt-4 max-w-md text-sm leading-6 text-[var(--lp-muted)]">
+                {{ config.plan.description }}
+              </p>
+            </div>
+
+            <div class="shrink-0 sm:text-right">
+              <div class="flex items-end sm:justify-end gap-1.5">
+                <span class="text-sm font-semibold text-[var(--lp-muted)]">USD</span>
+                <span class="lp-display text-5xl font-extrabold tracking-[-0.06em] text-[var(--lp-ink)]">
+                  ${{ config.plan.price }}
+                </span>
+              </div>
+              <p class="mt-1 text-xs text-[var(--lp-muted)]">por {{ config.plan.period }}</p>
+            </div>
+          </div>
+
+          <div class="relative mt-8 h-px bg-[var(--lp-line)]"></div>
+
+          <ul class="relative mt-7 grid sm:grid-cols-2 gap-x-6 gap-y-3">
+            @for (feature of config.plan.features; track feature) {
+              <li class="flex items-start gap-2.5 text-sm leading-6 text-[var(--lp-ink-soft)]">
+                <i class="pi pi-check mt-1 text-[0.65rem] text-[var(--lp-blue)]"></i>
+                <span>{{ feature }}</span>
+              </li>
+            }
+          </ul>
+
+          <a href="#contacto" class="lp-btn lp-btn-primary relative mt-8 w-full">
+            {{ config.plan.cta }}
+            <i class="pi pi-arrow-right text-xs"></i>
+          </a>
+          <p class="relative mt-3 text-center text-[0.7rem] leading-5 text-[var(--lp-muted)]">
+            Precio de referencia en USD. El alcance y las condiciones se confirman durante la demo.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

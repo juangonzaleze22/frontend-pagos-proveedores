@@ -1,0 +1,282 @@
+<div class="space-y-6">
+  <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+    <div>
+      <h1 class="text-2xl font-bold text-gray-900 dark:text-slate-100">Organizaciones</h1>
+      <p class="text-sm text-gray-500 dark:text-slate-400">Gestiona los clientes de la plataforma y sus credenciales de acceso.</p>
+    </div>
+    <p-button label="Nueva organización" icon="pi pi-plus" (onClick)="openCreate()" />
+  </div>
+
+  @if (summary(); as s) {
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="bg-white dark:bg-slate-900 rounded-lg border border-gray-200 dark:border-slate-700 p-4">
+        <p class="text-xs uppercase tracking-wide text-gray-500 dark:text-slate-400">Organizaciones</p>
+        <p class="text-2xl font-bold text-gray-900 dark:text-slate-100">{{ s.organizaciones }}</p>
+      </div>
+      <div class="bg-white dark:bg-slate-900 rounded-lg border border-gray-200 dark:border-slate-700 p-4">
+        <p class="text-xs uppercase tracking-wide text-gray-500 dark:text-slate-400">Usuarios</p>
+        <p class="text-2xl font-bold text-gray-900 dark:text-slate-100">{{ s.usuarios }}</p>
+      </div>
+      <div class="bg-white dark:bg-slate-900 rounded-lg border border-gray-200 dark:border-slate-700 p-4">
+        <p class="text-xs uppercase tracking-wide text-gray-500 dark:text-slate-400">Por vencer</p>
+        <p class="text-2xl font-bold text-amber-600">{{ s.porVencer }}</p>
+      </div>
+      <div class="bg-white dark:bg-slate-900 rounded-lg border border-gray-200 dark:border-slate-700 p-4">
+        <p class="text-xs uppercase tracking-wide text-gray-500 dark:text-slate-400">Vencidas</p>
+        <p class="text-2xl font-bold text-red-600">{{ s.vencidas }}</p>
+      </div>
+    </div>
+  }
+
+  <div class="bg-white dark:bg-slate-900 rounded-lg border border-gray-200 dark:border-slate-700 p-4">
+    <div class="flex flex-col md:flex-row gap-3 mb-4">
+      <div class="flex-1">
+        <p-iconfield iconPosition="left" class="w-full">
+          <p-inputicon>
+            <i class="pi pi-search"></i>
+          </p-inputicon>
+          <input
+            pInputText
+            class="w-full"
+            placeholder="Buscar por nombre, RIF o email de contacto"
+            [(ngModel)]="search"
+            (keyup.enter)="applyFilters()" />
+        </p-iconfield>
+      </div>
+      <p-select
+        class="min-w-[180px]"
+        [options]="statusOptions"
+        optionLabel="label"
+        optionValue="value"
+        [(ngModel)]="estado"
+        placeholder="Estado"
+        (onChange)="applyFilters()" />
+      <p-button label="Buscar" icon="pi pi-search" severity="secondary" (onClick)="applyFilters()" />
+    </div>
+
+    <p-table [value]="organizations()" [loading]="loading()" responsiveLayout="scroll">
+      <ng-template pTemplate="header">
+        <tr>
+          <th>Organización</th>
+          <th>Administrador</th>
+          <th class="text-center">Usuarios</th>
+          <th class="text-center">Proveedores</th>
+          <th class="text-center">Suscripción</th>
+          <th class="text-center">Acciones</th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-org>
+        <tr>
+          <td>
+            <button class="text-left" (click)="viewDetail(org)">
+              <span class="font-semibold text-gray-900 dark:text-slate-100 hover:text-primary">{{ org.nombre }}</span>
+              <span class="block text-xs text-gray-500 dark:text-slate-400">{{ org.rif || 'Sin RIF' }}</span>
+            </button>
+          </td>
+          <td>
+            @if (org.adminPrincipal) {
+              <span class="block text-sm text-gray-800 dark:text-slate-100">{{ org.adminPrincipal.nombre }}</span>
+              <span class="block text-xs text-gray-500 dark:text-slate-400">{{ org.adminPrincipal.email }}</span>
+            } @else {
+              <span class="text-xs text-gray-400">Sin administrador</span>
+            }
+          </td>
+          <td class="text-center">{{ org.metrics.usuarios }}</td>
+          <td class="text-center">{{ org.metrics.proveedores }}</td>
+          <td class="text-center">
+            <p-tag
+              [value]="subscriptionLabel(org.suscripcion?.estadoSemaforo || 'SIN_CONFIGURAR')"
+              [severity]="subscriptionSeverity(org.suscripcion?.estadoSemaforo || 'SIN_CONFIGURAR')" />
+            @if (org.suscripcion?.fechaProximoPago) {
+              <span class="block text-xs text-gray-500 dark:text-slate-400 mt-1">
+                {{ org.suscripcion.fechaProximoPago | date:'dd/MM/yyyy' }}
+              </span>
+            }
+            @if (org.suscripcion?.pagoPendiente) {
+              <span class="block text-xs text-blue-600 mt-1">Comprobante por validar</span>
+            }
+          </td>
+          <td>
+            <div class="flex items-center justify-center gap-1">
+              <p-button
+                icon="pi pi-eye"
+                [text]="true"
+                severity="secondary"
+                pTooltip="Ver detalle"
+                (onClick)="viewDetail(org)" />
+              <p-button
+                icon="pi pi-key"
+                [text]="true"
+                severity="secondary"
+                pTooltip="Credenciales"
+                (onClick)="showCredentials(org)" />
+              <p-button
+                icon="pi pi-file-pdf"
+                [text]="true"
+                severity="secondary"
+                pTooltip="Descargar PDF"
+                (onClick)="downloadPdf(org)" />
+              <p-button
+                [icon]="org.estado === 'ACTIVA' ? 'pi pi-ban' : 'pi pi-check-circle'"
+                [text]="true"
+                [severity]="org.estado === 'ACTIVA' ? 'danger' : 'success'"
+                [pTooltip]="org.estado === 'ACTIVA' ? 'Suspender' : 'Activar'"
+                (onClick)="toggleStatus(org)" />
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td colspan="6" class="text-center text-gray-500 dark:text-slate-400 py-8">
+            No hay organizaciones registradas todavía.
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+
+    <div class="flex items-center justify-between mt-4 text-sm text-gray-500 dark:text-slate-400">
+      <span>{{ total }} organización(es)</span>
+      <div class="flex gap-2">
+        <p-button icon="pi pi-chevron-left" [text]="true" [disabled]="page <= 1" (onClick)="previousPage()" />
+        <span class="px-2 py-1">Página {{ page }}</span>
+        <p-button icon="pi pi-chevron-right" [text]="true" [disabled]="page * limit >= total" (onClick)="nextPage()" />
+      </div>
+    </div>
+  </div>
+</div>
+
+<p-dialog
+  header="Nueva organización"
+  [(visible)]="createVisible"
+  [modal]="true"
+  [style]="{ width: '620px', maxWidth: '95vw' }">
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+    <div class="md:col-span-2">
+      <label class="block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1">Nombre de la organización *</label>
+      <input pInputText class="w-full" [(ngModel)]="form.nombre" placeholder="Ej. Mi Empresa S.A." />
+    </div>
+    <div>
+      <label class="block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1">RIF</label>
+      <input pInputText class="w-full" [(ngModel)]="form.rif" placeholder="J-12345678-9" />
+    </div>
+    <div>
+      <label class="block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1">Teléfono</label>
+      <input pInputText class="w-full" [(ngModel)]="form.telefono" placeholder="+58 424 000 0000" />
+    </div>
+    <div class="md:col-span-2">
+      <label class="block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1">Email de contacto</label>
+      <input pInputText class="w-full" [(ngModel)]="form.emailContacto" placeholder="contacto@empresa.com" />
+    </div>
+
+    <div class="md:col-span-2 border-t border-gray-200 pt-4 mt-2">
+      <p class="text-sm font-semibold text-gray-900 dark:text-slate-100 mb-3">Administrador principal</p>
+    </div>
+    <div>
+      <label class="block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1">Nombre *</label>
+      <input pInputText class="w-full" [(ngModel)]="form.adminNombre" placeholder="Nombre del administrador" />
+    </div>
+    <div>
+      <label class="block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1">Email *</label>
+      <input pInputText class="w-full" [(ngModel)]="form.adminEmail" placeholder="admin@empresa.com" />
+    </div>
+    <div class="md:col-span-2">
+      <label class="block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1">Contraseña temporal (opcional)</label>
+      <input pInputText type="text" class="w-full" [(ngModel)]="form.adminPassword" placeholder="Se genera automáticamente si se deja vacía" />
+      <p class="text-xs text-gray-500 dark:text-slate-400 mt-1">Podrás volver a descargar las credenciales desde el detalle de la organización.</p>
+    </div>
+
+    <div class="md:col-span-2 border-t border-gray-200 pt-4 mt-2">
+      <p class="text-sm font-semibold text-gray-900 dark:text-slate-100 mb-3">Suscripción mensual</p>
+    </div>
+    <div>
+      <label class="block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1">Monto mensual (USD)</label>
+      <input
+        pInputText
+        type="number"
+        min="0"
+        class="w-full bg-gray-100 dark:bg-slate-800"
+        [ngModel]="form.suscripcionMonto"
+        disabled />
+      <p class="text-xs text-gray-500 dark:text-slate-400 mt-1">
+        Definido en el Plan de suscripción global.
+      </p>
+    </div>
+    <div>
+      <label class="block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1">Primer vencimiento</label>
+      <input pInputText type="date" class="w-full" [(ngModel)]="form.suscripcionFechaProximoPago" />
+    </div>
+    <div>
+      <label class="block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1">Días de gracia</label>
+      <input pInputText type="number" min="0" class="w-full" [(ngModel)]="form.suscripcionDiasGracia" />
+    </div>
+    <div>
+      <label class="block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1">Días de aviso (amarillo)</label>
+      <input pInputText type="number" min="0" class="w-full" [(ngModel)]="form.suscripcionDiasAviso" />
+    </div>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <p-button label="Cancelar" severity="secondary" [text]="true" (onClick)="createVisible = false" />
+    <p-button label="Crear organización" icon="pi pi-check" [loading]="saving()" (onClick)="submitCreate()" />
+  </ng-template>
+</p-dialog>
+
+<p-dialog
+  header="Credenciales de acceso"
+  [(visible)]="credentialsVisible"
+  [modal]="true"
+  [style]="{ width: '560px', maxWidth: '95vw' }">
+  @if (credentials(); as creds) {
+    <div class="space-y-4 pt-2">
+      <div class="rounded-lg bg-blue-50 border border-blue-100 p-4">
+        <p class="text-sm font-semibold text-blue-900">{{ creds.organizacionNombre }}</p>
+        <p class="text-xs text-blue-700">Guarda este documento; la contraseña puede descargarse nuevamente desde este panel.</p>
+      </div>
+
+      <div>
+        <p class="text-xs uppercase tracking-wide text-gray-500 dark:text-slate-400 mb-2">Usuarios generados</p>
+        <p-table [value]="creds.usuarios" responsiveLayout="scroll">
+          <ng-template pTemplate="header">
+            <tr>
+              <th>Rol</th>
+              <th>Usuario</th>
+              <th>Contraseña temporal</th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-user>
+            <tr>
+              <td class="text-xs font-semibold text-gray-700 dark:text-slate-200">{{ user.rolNombre }}</td>
+              <td>
+                <span class="block text-sm text-gray-900 dark:text-slate-100">{{ user.nombre }}</span>
+                <span class="block text-xs text-gray-500 dark:text-slate-400">{{ user.email }}</span>
+              </td>
+              <td>
+                <div class="flex items-center gap-2">
+                  <span class="font-mono text-xs text-gray-900 dark:text-slate-100">{{ user.temporaryPassword }}</span>
+                  <p-button icon="pi pi-copy" [text]="true" [rounded]="true" (onClick)="copy(user.temporaryPassword)" />
+                </div>
+              </td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </div>
+
+      <div>
+        <label class="block text-xs uppercase tracking-wide text-gray-500 dark:text-slate-400 mb-1">URL de acceso</label>
+        <div class="flex gap-2">
+          <input pInputText class="flex-1" [value]="creds.loginUrl" readonly />
+          <p-button icon="pi pi-copy" [text]="true" (onClick)="copy(creds.loginUrl)" />
+        </div>
+      </div>
+    </div>
+  }
+
+  <ng-template pTemplate="footer">
+    <p-button label="Cerrar" severity="secondary" [text]="true" (onClick)="credentialsVisible = false" />
+    <p-button
+      label="Descargar PDF"
+      icon="pi pi-file-pdf"
+      (onClick)="downloadCurrentPdf()" />
+  </ng-template>
+</p-dialog>

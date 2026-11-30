@@ -1,4 +1,4 @@
-import { Component, signal, ViewChild, ChangeDetectionStrategy, ChangeDetectorRef, computed } from '@angular/core';
+import { Component, signal, ViewChild, ChangeDetectionStrategy, ChangeDetectorRef, computed, OnInit } from '@angular/core';
 import { CommonModule, DatePipe, NgClass } from '@angular/common';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -63,10 +63,13 @@ import { formatUsd } from '../shared/utils/format-usd';
   styleUrl: './locate-provider.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class LocateProvider {
+export class LocateProvider implements OnInit {
   searchQuery: string = '';
   supplierSuggestions: Provider[] = [];
   searchLoading: boolean = false;
+  providersList = signal<Provider[]>([]);
+  listLoading = signal<boolean>(false);
+  viewMode = signal<'grid' | 'list'>('grid');
   selectedProvider = signal<Provider | null>(null);
   debts = signal<Debt[]>([]);
   existingInvoiceUrls = signal<string[]>([]);
@@ -168,54 +171,113 @@ export class LocateProvider {
     return !this.authContext.hasRole('CAJERO');
   }
 
+  ngOnInit(): void {
+    const storedViewMode = this.getStoredViewMode();
+    if (storedViewMode) {
+      this.viewMode.set(storedViewMode);
+    }
+    this.loadAllSuppliers();
+  }
+
+  setViewMode(mode: 'grid' | 'list'): void {
+    this.viewMode.set(mode);
+    this.storeViewMode(mode);
+  }
+
+  private getStoredViewMode(): 'grid' | 'list' | null {
+    try {
+      const value = localStorage.getItem('providers-view-mode');
+      return value === 'grid' || value === 'list' ? value : null;
+    } catch {
+      return null;
+    }
+  }
+
+  private storeViewMode(mode: 'grid' | 'list'): void {
+    try {
+      localStorage.setItem('providers-view-mode', mode);
+    } catch {
+      // Ignorar si el almacenamiento no está disponible
+    }
+  }
+
+  onSelectFromList(supplier: Provider): void {
+    this.onSupplierSelect(supplier);
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }
+
+  clearSelection(): void {
+    this.selectedProvider.set(null);
+    this.debts.set([]);
+    this.editingOrderId.set(null);
+    this.editingSurplusBaseline.set(0);
+    this.fechaVencimiento.set(null);
+    this.orderForm.reset({ title: '', diasCredito: 30, surplusAmountToApply: null });
+    this.cdr.markForCheck();
+  }
+
   onSearch(query: string) {
     const trimmedQuery = query?.trim() || '';
-    
-    if (trimmedQuery.length < 1) {
-      // Si no hay query, cargar todos los proveedores
-      this.loadAllSuppliers();
-      return;
-    }
 
-    // Mostrar loading
     this.searchLoading = true;
+    this.listLoading.set(true);
     this.cdr.markForCheck();
 
-    this.supplierService.search(trimmedQuery, 1, 10).subscribe({
+    const request$ = trimmedQuery.length < 1
+      ? this.supplierService.list({ page: 1, limit: 100 })
+      : this.supplierService.search(trimmedQuery, 1, 50);
+
+    request$.subscribe({
       next: (response) => {
-        this.supplierSuggestions = response.data || [];
+        const data = response.data || [];
+        this.supplierSuggestions = data;
+        this.providersList.set(data);
         this.searchLoading = false;
+        this.listLoading.set(false);
         this.cdr.detectChanges();
       },
       error: () => {
         this.supplierSuggestions = [];
+        this.providersList.set([]);
         this.searchLoading = false;
+        this.listLoading.set(false);
         this.cdr.detectChanges();
       }
     });
   }
 
   onFocus() {
-    // Cuando se hace focus en el input, cargar todos los proveedores si no hay query
+    // Cuando se hace focus en el input, mostrar todos los proveedores si no hay query
     if (!this.searchQuery || this.searchQuery.trim().length === 0) {
-      this.loadAllSuppliers();
+      if (this.providersList().length === 0) {
+        this.loadAllSuppliers();
+      } else {
+        this.supplierSuggestions = this.providersList();
+      }
     }
   }
 
   loadAllSuppliers() {
-    // Cargar todos los proveedores (con un límite razonable)
     this.searchLoading = true;
+    this.listLoading.set(true);
     this.cdr.markForCheck();
 
-    this.supplierService.list({ page: 1, limit: 50 }).subscribe({
+    this.supplierService.list({ page: 1, limit: 100 }).subscribe({
       next: (response) => {
-        this.supplierSuggestions = response.data || [];
+        const data = response.data || [];
+        this.supplierSuggestions = data;
+        this.providersList.set(data);
         this.searchLoading = false;
+        this.listLoading.set(false);
         this.cdr.detectChanges();
       },
       error: () => {
         this.supplierSuggestions = [];
+        this.providersList.set([]);
         this.searchLoading = false;
+        this.listLoading.set(false);
         this.cdr.detectChanges();
       }
     });

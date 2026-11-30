@@ -50,11 +50,21 @@ export class AppSidebar {
     return environment.showBrandingModule && this.authContext.hasRole('ADMINISTRADOR');
   }
 
+  private canManageUsers(): boolean {
+    return this.authContext.hasRole('ADMINISTRADOR');
+  }
+
   private updateActiveRoute() {
     const currentRoute = this.router.url;
-    const items = this.canManageBranding()
-      ? [...this.baseMenuItems, { label: 'Apariencia', icon: 'pi pi-palette', route: '/settings/branding' }]
-      : [...this.baseMenuItems];
+    const items = [...this.baseMenuItems];
+
+    if (this.canManageUsers()) {
+      items.push({ label: 'Suscripción', icon: 'pi pi-calendar', route: '/settings/subscription' });
+      items.push({ label: 'Usuarios', icon: 'pi pi-user-edit', route: '/settings/users' });
+    }
+    if (this.canManageBranding()) {
+      items.push({ label: 'Apariencia', icon: 'pi pi-palette', route: '/settings/branding' });
+    }
 
     this.menuItems = items.map(item => ({
       ...item,

@@ -1,0 +1,49 @@
+:host {
+  display: block;
+}
+
+:host ::ng-deep .p-datatable .p-datatable-thead > tr > th {
+  background: #f8fafc;
+  color: #475569;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+:host-context(.dark) ::ng-deep .p-datatable .p-datatable-thead > tr > th {
+  background: #0f172a;
+  color: #cbd5e1;
+  border-color: #334155;
+}
+
+:host-context(.dark) ::ng-deep .p-datatable .p-datatable-tbody > tr {
+  background: #1e293b;
+  color: #e2e8f0;
+}
+
+:host-context(.dark) ::ng-deep .p-datatable .p-datatable-tbody > tr > td {
+  border-color: #334155;
+  color: #e2e8f0 !important;
+}
+
+:host-context(.dark) ::ng-deep .p-datatable .p-datatable-tbody > tr > td a {
+  color: #93c5fd;
+}
+
+:host-context(.dark) ::ng-deep .p-datatable .p-datatable-tbody > tr > td .text-gray-900,
+:host-context(.dark) ::ng-deep .p-datatable .p-datatable-tbody > tr > td .text-gray-800 {
+  color: #f1f5f9 !important;
+}
+
+:host-context(.dark) ::ng-deep .p-datatable .p-datatable-tbody > tr > td .text-gray-700,
+:host-context(.dark) ::ng-deep .p-datatable .p-datatable-tbody > tr > td .text-gray-600 {
+  color: #cbd5e1 !important;
+}
+
+:host-context(.dark) ::ng-deep .p-datatable .p-datatable-tbody > tr > td .text-gray-500 {
+  color: #94a3b8 !important;
+}
+
+:host-context(.dark) ::ng-deep .p-datatable .p-datatable-tbody > tr > td .text-gray-400 {
+  color: #64748b !important;
+}

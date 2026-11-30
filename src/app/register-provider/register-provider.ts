@@ -17,6 +17,7 @@ import { InputIconModule } from 'primeng/inputicon';
 import { MessageService } from 'primeng/api';
 import { SupplierService } from '../shared/services/supplier.service';
 import { Provider, SupplierPaymentAccount } from '../shared/models/provider.model';
+import { VENEZUELAN_BANKS, findBank } from '../shared/data/venezuelan-banks';
 import { AuthContext } from '../contexts/auth.context';
 
 @Component({
@@ -52,6 +53,7 @@ export class RegisterProvider implements OnInit {
   pageSubtitle = signal<string>('Ingrese la información del nuevo proveedor y sus deudas pendientes');
   providerId = signal<number | null>(null);
   invoiceFiles: File[] = [];
+  readonly banks = VENEZUELAN_BANKS;
 
   @ViewChild('invoiceUpload') invoiceUploadComponent?: FileUploadComponent;
 
@@ -120,6 +122,17 @@ export class RegisterProvider implements OnInit {
 
   onInvoiceSelect(files: File[]): void {
     this.invoiceFiles = files || [];
+  }
+
+  /** Logo del banco según el nombre/código escrito (catálogo de bancos). */
+  getBankLogo(value: string | null | undefined): string | null {
+    const bank = findBank(value);
+    return bank ? bank.logo : null;
+  }
+
+  getBankName(value: string | null | undefined): string | null {
+    const bank = findBank(value);
+    return bank ? bank.name : null;
   }
 
   private getSelectedInvoiceFiles(): File[] {

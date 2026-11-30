@@ -1,5 +1,6 @@
 import { Component, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Router } from '@angular/router';
 import { AuthContext } from '../../../../contexts/auth.context';
 import { ThemeService } from '../../../../shared/services/theme.service';
 import { MenuItem } from 'primeng/api';
@@ -21,7 +22,8 @@ export class AppHeader {
 
   constructor(
     public authContext: AuthContext,
-    public themeService: ThemeService
+    public themeService: ThemeService,
+    private router: Router
   ) {}
 
   get userName(): string {
@@ -40,6 +42,11 @@ export class AppHeader {
         label: isDark ? 'Tema claro' : 'Tema oscuro',
         icon: isDark ? 'pi pi-sun' : 'pi pi-moon',
         command: () => this.themeService.toggleTheme()
+      },
+      {
+        label: 'Cambiar contraseña',
+        icon: 'pi pi-key',
+        command: () => this.router.navigate(['/change-password'])
       },
       { separator: true },
       {

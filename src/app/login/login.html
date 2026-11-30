@@ -22,6 +22,7 @@
       </div>
 
       <!-- Login Form -->
+      @if (!mfaStep()) {
       <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="flex flex-col gap-5">
         <!-- Email/User Field -->
         <div class="flex flex-col gap-2">
@@ -97,11 +98,73 @@
           </a>
         </div>
       </form>
+      } @else {
+      <!-- Segundo factor (MFA) -->
+      <form [formGroup]="mfaForm" (ngSubmit)="onVerifyMfa()" class="flex flex-col gap-5">
+        <div class="flex flex-col items-center text-center gap-2">
+          <div class="h-12 w-12 rounded-full bg-primary/10 text-primary flex items-center justify-center">
+            <i class="pi pi-shield text-xl"></i>
+          </div>
+          <h2 class="text-lg font-bold text-slate-900 dark:text-white">Verificación en dos pasos</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400">
+            Abre tu aplicación autenticadora (Google Authenticator, Authy, etc.) e ingresa el código de 6 dígitos.
+          </p>
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <label class="text-sm font-semibold text-slate-700 dark:text-slate-300" for="mfaCode">
+            Código de verificación
+          </label>
+          <input
+            id="mfaCode"
+            type="text"
+            pInputText
+            formControlName="code"
+            inputmode="numeric"
+            autocomplete="one-time-code"
+            maxlength="20"
+            placeholder="123456"
+            class="w-full text-center tracking-[0.4em] text-lg"
+            [class.ng-invalid]="mfaForm.get('code')?.invalid && mfaForm.get('code')?.touched"
+          />
+          @if (mfaForm.get('code')?.invalid && mfaForm.get('code')?.touched) {
+            <small class="text-red-600 dark:text-red-400">
+              Ingresa el código de tu aplicación autenticadora.
+            </small>
+          }
+        </div>
+
+        <div class="pt-2 flex flex-col gap-2">
+          <p-button
+            type="submit"
+            label="Verificar"
+            icon="pi pi-check"
+            [loading]="isLoading()"
+            [disabled]="mfaForm.invalid || isLoading()"
+            class="w-full"
+          />
+          <p-button
+            type="button"
+            label="Volver"
+            icon="pi pi-arrow-left"
+            [text]="true"
+            severity="secondary"
+            [disabled]="isLoading()"
+            (onClick)="cancelMfa()"
+            class="w-full"
+          />
+        </div>
+      </form>
+      }
     </div>
   </div>
 
   <!-- Page Footer -->
   <div class="mt-8 text-center">
+    <a routerLink="/" class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-primary dark:text-slate-400 dark:hover:text-white transition-colors mb-3">
+      <i class="pi pi-arrow-left text-[10px]"></i>
+      Volver al inicio
+    </a>
     <p class="text-xs text-slate-400 dark:text-slate-600 font-medium">
       {{ branding.footerText() }}
     </p>
