@@ -1,0 +1,203 @@
+<div class="space-y-6">
+  <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+      <h1 class="text-2xl font-bold text-gray-900 dark:text-slate-100">Resumen general</h1>
+      <p class="text-sm text-gray-500 dark:text-slate-400">
+        Estado de las organizaciones y de las suscripciones de la plataforma.
+      </p>
+    </div>
+    <p-button
+      label="Actualizar"
+      icon="pi pi-refresh"
+      severity="secondary"
+      [loading]="loading()"
+      (onClick)="load()" />
+  </div>
+
+  @if (summary(); as s) {
+    <div class="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-6">
+      <app-stat-card label="Organizaciones" [value]="s.total" icon="pi pi-building" iconColor="blue" />
+      <app-stat-card label="Usuarios" [value]="s.usuarios" icon="pi pi-users" iconColor="purple" />
+      <app-stat-card label="Al día" [value]="s.alDia" icon="pi pi-check-circle" iconColor="green" />
+      <app-stat-card label="Por vencer / gracia" [value]="porVencerTotal()" icon="pi pi-clock" iconColor="yellow" />
+      <app-stat-card label="Vencidas" [value]="s.vencidas" icon="pi pi-exclamation-triangle" iconColor="red" />
+      <app-stat-card
+        label="Comprobantes por validar"
+        [value]="paymentsSummary()?.pendientes ?? 0"
+        icon="pi pi-file-edit"
+        iconColor="orange" />
+    </div>
+
+    <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div class="rounded-lg border border-gray-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900">
+        <p class="text-xs uppercase tracking-wide text-gray-500 dark:text-slate-400">Activas</p>
+        <p class="text-2xl font-bold text-emerald-600">{{ s.activas }}</p>
+      </div>
+      <div class="rounded-lg border border-gray-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900">
+        <p class="text-xs uppercase tracking-wide text-gray-500 dark:text-slate-400">Suspendidas</p>
+        <p class="text-2xl font-bold text-red-600">{{ s.suspendidas }}</p>
+      </div>
+      <div class="rounded-lg border border-gray-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900">
+        <p class="text-xs uppercase tracking-wide text-gray-500 dark:text-slate-400">Por validar</p>
+        <p class="text-2xl font-bold text-blue-600">{{ s.pendientesValidacion }}</p>
+      </div>
+      <div class="rounded-lg border border-gray-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900">
+        <p class="text-xs uppercase tracking-wide text-gray-500 dark:text-slate-400">Proveedores</p>
+        <p class="text-2xl font-bold text-gray-900 dark:text-slate-100">{{ s.proveedores }}</p>
+      </div>
+    </div>
+  }
+
+  @if (alertCount() > 0) {
+    <div class="flex flex-col gap-2 rounded-lg border border-amber-200 bg-amber-50 p-4 sm:flex-row sm:items-center sm:justify-between dark:border-amber-900/50 dark:bg-amber-950/30">
+      <div class="flex items-center gap-3">
+        <i class="pi pi-exclamation-circle text-xl text-amber-600 dark:text-amber-400"></i>
+        <p class="text-sm text-amber-800 dark:text-amber-200">
+          Hay <strong>{{ alertCount() }}</strong> punto(s) que requieren atención entre vencimientos y comprobantes.
+        </p>
+      </div>
+      <a
+        routerLink="/platform/subscriptions"
+        class="inline-flex items-center justify-center gap-2 rounded-md bg-amber-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-amber-700">
+        Revisar suscripciones
+        <i class="pi pi-arrow-right text-xs"></i>
+      </a>
+    </div>
+  }
+
+  <div class="grid grid-cols-1 gap-4 xl:grid-cols-3">
+    <div class="rounded-lg border border-gray-200 bg-white p-4 xl:col-span-2 dark:border-slate-700 dark:bg-slate-900">
+      <div class="mb-3 flex items-center justify-between">
+        <div>
+          <p class="text-sm font-semibold text-gray-900 dark:text-slate-100">Organizaciones que requieren atención</p>
+          <p class="text-xs text-gray-500 dark:text-slate-400">Por vencer, en gracia, vencidas o sin configurar.</p>
+        </div>
+        <a routerLink="/platform/organizations" class="text-sm font-medium text-primary hover:underline">Ver todas</a>
+      </div>
+      <p-table
+        [value]="attentionOrganizations()"
+        [loading]="loading()"
+        responsiveLayout="scroll"
+        styleClass="p-datatable-sm">
+        <ng-template pTemplate="header">
+          <tr>
+            <th>Organización</th>
+            <th class="text-center">Estado</th>
+            <th class="text-center">Próximo pago</th>
+            <th class="text-center">Días</th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-org>
+          <tr>
+            <td>
+              <span class="block font-medium text-gray-900 dark:text-slate-100">{{ org.nombre }}</span>
+              <span class="block text-xs text-gray-500 dark:text-slate-400">{{ org.rif || 'Sin RIF' }}</span>
+            </td>
+            <td class="text-center">
+              <p-tag
+                [value]="subscriptionLabel(org.suscripcion.estadoSemaforo)"
+                [severity]="subscriptionSeverity(org.suscripcion.estadoSemaforo)" />
+            </td>
+            <td class="text-center text-sm">
+              {{ org.suscripcion.fechaProximoPago ? (org.suscripcion.fechaProximoPago | date:'dd/MM/yyyy') : 'Sin configurar' }}
+            </td>
+            <td class="text-center text-sm font-semibold">
+              {{ org.suscripcion.diasParaVencimiento ?? '-' }}
+            </td>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="emptymessage">
+          <tr>
+            <td colspan="4" class="py-8 text-center text-gray-500 dark:text-slate-400">
+              Todo en orden: no hay organizaciones pendientes.
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+
+    <div class="rounded-lg border border-gray-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900">
+      <div class="mb-3 flex items-center justify-between">
+        <div>
+          <p class="text-sm font-semibold text-gray-900 dark:text-slate-100">Comprobantes por validar</p>
+          <p class="text-xs text-gray-500 dark:text-slate-400">Últimos pagos pendientes.</p>
+        </div>
+        @if (paymentsSummary(); as ps) {
+          <span class="rounded-full bg-blue-50 px-2 py-1 text-xs font-semibold text-blue-700 dark:bg-blue-950/40 dark:text-blue-300">
+            {{ ps.pendientes }}
+          </span>
+        }
+      </div>
+
+      @if (pendingPayments().length) {
+        <div class="space-y-2">
+          @for (payment of pendingPayments(); track payment.id) {
+            <div class="flex items-center justify-between gap-3 rounded-md border border-gray-100 p-3 dark:border-slate-800">
+              <div class="min-w-0">
+                <p class="truncate text-sm font-medium text-gray-900 dark:text-slate-100">
+                  {{ payment.organizacionNombre || 'Organización #' + payment.organizacionId }}
+                </p>
+                <p class="text-xs text-gray-500 dark:text-slate-400">
+                  {{ payment.fechaPago | date:'dd/MM/yyyy' }} · {{ payment.metodo }}
+                </p>
+              </div>
+              <span class="shrink-0 text-sm font-semibold text-gray-900 dark:text-slate-100">
+                ${{ payment.monto | number:'1.2-2' }}
+              </span>
+            </div>
+          }
+        </div>
+        <a
+          routerLink="/platform/subscriptions"
+          class="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-md border border-gray-200 bg-gray-50 px-3 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700">
+          <i class="pi pi-check-square"></i>
+          Validar comprobantes
+        </a>
+      } @else {
+        <div class="flex flex-col items-center justify-center py-10 text-center">
+          <i class="pi pi-check-circle mb-2 text-3xl text-emerald-500"></i>
+          <p class="text-sm text-gray-500 dark:text-slate-400">No hay comprobantes pendientes.</p>
+        </div>
+      }
+    </div>
+  </div>
+
+  <div>
+    <p class="mb-3 text-sm font-semibold text-gray-900 dark:text-slate-100">Acciones rápidas</p>
+    <div class="grid grid-cols-1 gap-3 md:grid-cols-3">
+      <a
+        routerLink="/platform/organizations"
+        class="group flex items-center gap-3 rounded-lg border border-gray-200 bg-white p-4 transition-colors hover:border-primary dark:border-slate-700 dark:bg-slate-900">
+        <span class="flex h-10 w-10 items-center justify-center rounded-full bg-blue-100 text-primary dark:bg-blue-950/40 dark:text-blue-300">
+          <i class="pi pi-plus"></i>
+        </span>
+        <span>
+          <span class="block text-sm font-semibold text-gray-900 dark:text-slate-100">Nueva organización</span>
+          <span class="block text-xs text-gray-500 dark:text-slate-400">Registrar un cliente y sus credenciales.</span>
+        </span>
+      </a>
+      <a
+        routerLink="/platform/subscriptions"
+        class="group flex items-center gap-3 rounded-lg border border-gray-200 bg-white p-4 transition-colors hover:border-primary dark:border-slate-700 dark:bg-slate-900">
+        <span class="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-100 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-300">
+          <i class="pi pi-check-square"></i>
+        </span>
+        <span>
+          <span class="block text-sm font-semibold text-gray-900 dark:text-slate-100">Validar pagos</span>
+          <span class="block text-xs text-gray-500 dark:text-slate-400">Aprobar o rechazar comprobantes.</span>
+        </span>
+      </a>
+      <a
+        routerLink="/platform/subscriptions"
+        class="group flex items-center gap-3 rounded-lg border border-gray-200 bg-white p-4 transition-colors hover:border-primary dark:border-slate-700 dark:bg-slate-900">
+        <span class="flex h-10 w-10 items-center justify-center rounded-full bg-amber-100 text-amber-600 dark:bg-amber-950/40 dark:text-amber-300">
+          <i class="pi pi-sliders-h"></i>
+        </span>
+        <span>
+          <span class="block text-sm font-semibold text-gray-900 dark:text-slate-100">Plan y configuración</span>
+          <span class="block text-xs text-gray-500 dark:text-slate-400">Precio, tasa BCV y métodos de pago.</span>
+        </span>
+      </a>
+    </div>
+  </div>
+</div>

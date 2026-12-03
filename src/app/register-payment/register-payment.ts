@@ -249,19 +249,6 @@ export class RegisterPayment implements OnInit {
     return findBank(value);
   }
 
-  /** Marca/desmarca una cuenta como la usada para el pago. */
-  selectDestinationAccount(account: SupplierPaymentAccount): void {
-    if (!account.id) return;
-    const current = this.paymentForm.get('cuentaDestinoId')?.value;
-    this.paymentForm.patchValue({
-      cuentaDestinoId: current === account.id ? null : account.id
-    });
-  }
-
-  isDestinationAccount(account: SupplierPaymentAccount): boolean {
-    return !!account.id && this.paymentForm.get('cuentaDestinoId')?.value === account.id;
-  }
-
   copyAccountValue(account: SupplierPaymentAccount): void {
     const value = this.buildAccountCopyText(account);
     if (!value || !navigator.clipboard) {

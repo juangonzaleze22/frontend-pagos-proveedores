@@ -22,7 +22,7 @@ import {
   OrganizationStatus,
   OrganizationSummary
 } from '../../shared/models/organization.model';
-import { PlatformSettings } from '../../shared/models/subscription.model';
+import { PlatformSettings, SubscriptionListResponse } from '../../shared/models/subscription.model';
 
 @Component({
   selector: 'app-organization-list',
@@ -53,6 +53,7 @@ export class OrganizationList implements OnInit {
 
   organizations = signal<Organization[]>([]);
   summary = signal<OrganizationSummary | null>(null);
+  platformSummary = signal<SubscriptionListResponse['summary'] | null>(null);
   loading = signal(false);
   saving = signal(false);
   planSettings = signal<PlatformSettings | null>(null);
@@ -78,6 +79,20 @@ export class OrganizationList implements OnInit {
   ngOnInit(): void {
     this.load();
     this.loadPlan();
+    this.loadSummary();
+  }
+
+  loadSummary(): void {
+    this.subscriptionService.listSubscriptions({ page: 1, limit: 1 }).subscribe({
+      next: (response) => this.platformSummary.set(response.summary),
+      error: () => this.platformSummary.set(null)
+    });
+  }
+
+  get attentionCount(): number {
+    const s = this.platformSummary();
+    if (!s) return 0;
+    return s.porVencer + s.enGracia + s.vencidas + s.sinConfigurar;
   }
 
   loadPlan(): void {

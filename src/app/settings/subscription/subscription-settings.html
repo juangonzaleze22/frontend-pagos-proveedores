@@ -7,56 +7,110 @@
     </div>
   } @else if (data(); as sub) {
     <div class="space-y-5">
-      <div class="bg-white dark:bg-slate-900 rounded-lg border border-gray-200 dark:border-slate-700 p-5">
-        <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
-          <div>
-            <p class="text-xs uppercase tracking-wide text-gray-500 dark:text-slate-400">Estado actual</p>
-            <div class="flex items-center gap-3 mt-2">
-              <p-tag
-                [value]="statusLabel(sub.resumen.estadoSemaforo)"
-                [severity]="statusSeverity(sub.resumen.estadoSemaforo)" />
-              @if (sub.resumen.diasParaVencimiento !== null) {
-                <span class="text-sm text-gray-500 dark:text-slate-400">
-                  {{ sub.resumen.diasParaVencimiento >= 0 ? 'Faltan' : 'Vencida hace' }}
-                  {{ sub.resumen.diasParaVencimiento >= 0 ? sub.resumen.diasParaVencimiento : (sub.resumen.diasParaVencimiento * -1) }}
-                  día(s)
-                </span>
-              }
+      <div class="rounded-xl border border-gray-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-900">
+        <div class="flex flex-col gap-4 p-5 sm:p-6 lg:flex-row lg:items-center lg:justify-between">
+          <div class="flex items-center gap-3.5">
+            <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-primary dark:bg-slate-800 dark:text-blue-300">
+              <i class="pi pi-credit-card text-lg"></i>
             </div>
-            <p class="text-sm text-gray-600 dark:text-slate-300 mt-3">
-              Próximo pago:
-              <strong>{{ sub.resumen.fechaProximoPago ? (sub.resumen.fechaProximoPago | date:'dd/MM/yyyy') : 'Sin configurar' }}</strong>
-              · Monto: <strong>${{ sub.resumen.monto | number:'1.2-2' }} USD</strong>
-              @if (montoBs !== null) {
-                <strong> / Bs. {{ montoBs | number:'1.2-2' }}</strong>
-                <span class="text-xs text-gray-500">(tasa {{ tasaCambioBs | number:'1.2-4' }})</span>
-              }
-            </p>
-            <p class="text-xs text-gray-500 dark:text-slate-400 mt-1">
-              Días de gracia: {{ sub.resumen.diasGracia }} · Aviso previo: {{ sub.resumen.diasAviso }} días
-            </p>
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <p class="text-[11px] font-semibold uppercase tracking-[0.08em] text-gray-500 dark:text-slate-400">
+                  Plan mensual
+                </p>
+              </div>
+              <p class="mt-0.5 text-xl font-bold text-gray-900 dark:text-slate-50">
+                ${{ sub.resumen.monto | number:'1.2-2' }}
+                <span class="text-sm font-medium text-gray-500 dark:text-slate-400">USD / mes</span>
+              </p>
+              <p-tag
+                  [value]="statusLabel(sub.resumen.estadoSemaforo)"
+                  [severity]="statusSeverity(sub.resumen.estadoSemaforo)" />
+            </div>
           </div>
-          <p-button
-            label="Subir comprobante"
-            icon="pi pi-upload"
-            [disabled]="sub.resumen.pagoPendiente || !metodosPago.length"
-            (onClick)="openUpload()" />
+          <div class="flex flex-col gap-2 sm:flex-row sm:items-center lg:justify-end">
+            <p-button
+              label="Subir comprobante"
+              icon="pi pi-upload"
+              styleClass="w-full sm:w-auto"
+              [disabled]="sub.resumen.pagoPendiente || !metodosPago.length"
+              (onClick)="openUpload()" />
+          </div>
         </div>
 
-        @if (sub.resumen.pagoPendiente) {
-          <div class="mt-4 rounded-lg border border-blue-100 bg-blue-50 p-3 text-sm text-blue-800">
-            Tienes un comprobante pendiente de validación. La plataforma lo revisará pronto.
+        <div class="border-t border-gray-100 px-5 py-4 dark:border-slate-800 sm:px-6">
+          <div class="flex items-start gap-3">
+            <span
+              class="mt-1.5 h-2 w-2 shrink-0 rounded-full"
+              [ngClass]="statusDotClass(sub.resumen.estadoSemaforo)"></span>
+            <p class="text-sm text-gray-600 dark:text-slate-300">
+              {{ statusMessage(sub.resumen.estadoSemaforo, sub.resumen.diasParaVencimiento) }}
+            </p>
           </div>
-        }
-        @if (sub.resumen.acceso === 'SOLO_LECTURA') {
-          <div class="mt-4 rounded-lg border border-red-100 bg-red-50 p-3 text-sm text-red-800">
-            La suscripción está vencida. Puedes consultar la información, pero las operaciones están
-            bloqueadas hasta que se apruebe un pago.
+        </div>
+
+        <div class="grid grid-cols-1 gap-4 border-t border-gray-100 px-5 py-5 dark:border-slate-800 sm:grid-cols-3 sm:gap-0 sm:divide-x sm:divide-gray-100 sm:px-6 sm:py-4 dark:sm:divide-slate-800">
+          <div class="sm:pr-6">
+            <p class="text-[11px] font-semibold uppercase tracking-wide text-gray-500 dark:text-slate-400">
+              Próximo pago
+            </p>
+            <p class="mt-1 text-base font-semibold text-gray-900 dark:text-slate-100">
+              {{ sub.resumen.fechaProximoPago ? (sub.resumen.fechaProximoPago | date:'dd/MM/yyyy') : 'Sin configurar' }}
+            </p>
+            <p class="text-xs text-gray-500 dark:text-slate-400">
+              {{ relativeDueLabel(sub.resumen.diasParaVencimiento) }}
+            </p>
           </div>
-        }
-        @if (!metodosPago.length) {
-          <div class="mt-4 rounded-lg border border-amber-100 bg-amber-50 p-3 text-sm text-amber-800">
-            La plataforma aún no configuró métodos de pago. Contacta al administrador para habilitarlos.
+          <div class="sm:px-6">
+            <p class="text-[11px] font-semibold uppercase tracking-wide text-gray-500 dark:text-slate-400">
+              Condiciones
+            </p>
+            <p class="mt-1 text-base font-semibold text-gray-900 dark:text-slate-100">
+              {{ sub.resumen.diasGracia }} días de gracia
+            </p>
+            <p class="text-xs text-gray-500 dark:text-slate-400">
+              Aviso {{ sub.resumen.diasAviso }} días antes del vencimiento
+            </p>
+          </div>
+          <div class="sm:pl-6">
+            <p class="text-[11px] font-semibold uppercase tracking-wide text-gray-500 dark:text-slate-400">
+              Equivalente en Bs
+            </p>
+            @if (montoBs !== null) {
+              <p class="mt-1 text-base font-semibold text-gray-900 dark:text-slate-100">
+                Bs. {{ montoBs | number:'1.2-2' }}
+              </p>
+              <p class="text-xs text-gray-500 dark:text-slate-400">
+                Tasa {{ tasaCambioBs | number:'1.2-4' }}
+              </p>
+            } @else {
+              <p class="mt-1 text-base font-semibold text-gray-400 dark:text-slate-500">
+                Tasa no configurada
+              </p>
+            }
+          </div>
+        </div>
+
+        @if (sub.resumen.pagoPendiente || sub.resumen.acceso === 'SOLO_LECTURA' || !metodosPago.length) {
+          <div class="space-y-2 border-t border-gray-100 px-5 py-4 dark:border-slate-800 sm:px-6">
+            @if (sub.resumen.pagoPendiente) {
+              <div class="flex items-start gap-3 rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm text-blue-800 dark:border-blue-900/50 dark:bg-blue-950/40 dark:text-blue-200">
+                <i class="pi pi-hourglass mt-0.5"></i>
+                <span>Tienes un comprobante pendiente de validación. La plataforma lo revisará pronto.</span>
+              </div>
+            }
+            @if (sub.resumen.acceso === 'SOLO_LECTURA') {
+              <div class="flex items-start gap-3 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800 dark:border-red-900/50 dark:bg-red-950/40 dark:text-red-200">
+                <i class="pi pi-lock mt-0.5"></i>
+                <span>La suscripción está vencida. Puedes consultar la información, pero las operaciones están bloqueadas hasta que se apruebe un pago.</span>
+              </div>
+            }
+            @if (!metodosPago.length) {
+              <div class="flex items-start gap-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800 dark:border-amber-900/50 dark:bg-amber-950/40 dark:text-amber-200">
+                <i class="pi pi-exclamation-triangle mt-0.5"></i>
+                <span>La plataforma aún no configuró métodos de pago. Contacta al administrador para habilitarlos.</span>
+              </div>
+            }
           </div>
         }
       </div>
@@ -85,11 +139,32 @@
               <td class="text-gray-600 dark:text-slate-300">{{ payment.referencia || '-' }}</td>
               <td>
                 @if (payment.comprobantes?.length) {
-                  @for (url of payment.comprobantes; track url; let i = $index) {
-                    <a [href]="url" target="_blank" rel="noopener" class="text-primary text-xs underline mr-2">
-                      Archivo {{ i + 1 }}
-                    </a>
-                  }
+                  <div class="flex flex-wrap items-center gap-2">
+                    @for (url of payment.comprobantes; track url; let i = $index) {
+                      @if (isPdf(url)) {
+                        <a
+                          [href]="url"
+                          target="_blank"
+                          rel="noopener"
+                          class="flex h-12 w-12 items-center justify-center rounded-md border border-gray-200 bg-red-50 text-red-600 transition hover:bg-red-100 dark:border-slate-700 dark:bg-red-950/40 dark:text-red-400 dark:hover:bg-red-950/60">
+                          <i class="pi pi-file-pdf text-xl"></i>
+                        </a>
+                      } @else {
+                        <div
+                          class="h-12 w-12 shrink-0 cursor-zoom-in overflow-hidden rounded-md border border-gray-200 bg-gray-50 dark:border-slate-700 dark:bg-slate-800"
+                          style="width: 48px; height: 48px;">
+                          <app-lazy-image
+                            [src]="url"
+                            [alt]="'Comprobante ' + (i + 1)"
+                            width="48px"
+                            height="48px"
+                            objectFit="cover"
+                            [rounded]="false"
+                            [preview]="true" />
+                        </div>
+                      }
+                    }
+                  </div>
                 } @else {
                   <span class="text-xs text-gray-400">Sin archivo</span>
                 }
@@ -125,75 +200,125 @@
   header="Subir comprobante de pago"
   [(visible)]="uploadVisible"
   [modal]="true"
-  [style]="{ width: '560px', maxWidth: '95vw' }">
-  <div class="space-y-4 pt-2">
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+  [style]="{ width: '620px', maxWidth: '95vw' }">
+  <div class="space-y-5 pt-1">
+    <div class="grid grid-cols-2 gap-4 rounded-lg border border-gray-200 bg-gray-50 p-4 dark:border-slate-700 dark:bg-slate-800/50">
       <div>
-        <label class="block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1">Monto USD</label>
-        <input pInputText type="number" class="w-full bg-gray-100 dark:bg-slate-800" [value]="form.monto" disabled />
+        <p class="text-[11px] font-semibold uppercase tracking-wide text-gray-500 dark:text-slate-400">Monto a pagar</p>
+        <p class="mt-1 text-lg font-bold text-gray-900 dark:text-slate-100">
+          ${{ form.monto | number:'1.2-2' }}
+          <span class="text-xs font-medium text-gray-500 dark:text-slate-400">USD</span>
+        </p>
       </div>
       <div>
-        <label class="block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1">Monto Bs</label>
-        <input pInputText type="text" class="w-full bg-gray-100 dark:bg-slate-800" [value]="montoBs !== null ? (montoBs | number:'1.2-2') : 'Tasa no configurada'" disabled />
+        <p class="text-[11px] font-semibold uppercase tracking-wide text-gray-500 dark:text-slate-400">Equivalente</p>
+        <p class="mt-1 text-lg font-bold text-gray-900 dark:text-slate-100">
+          @if (montoBs !== null) {
+            Bs. {{ montoBs | number:'1.2-2' }}
+          } @else {
+            <span class="text-sm font-medium text-gray-400 dark:text-slate-500">Tasa no configurada</span>
+          }
+        </p>
       </div>
+    </div>
+
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
       <div>
-        <label class="block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1">Fecha de pago *</label>
+        <label class="mb-1 block text-sm font-medium text-gray-700 dark:text-slate-200">Fecha de pago *</label>
         <input pInputText type="date" class="w-full" [(ngModel)]="form.fechaPago" />
       </div>
+      <div>
+        <label class="mb-1 block text-sm font-medium text-gray-700 dark:text-slate-200">Método de pago *</label>
+        <p-select
+          class="w-full"
+          [options]="methodOptions"
+          optionLabel="label"
+          optionValue="value"
+          [(ngModel)]="form.metodoPagoId"
+          placeholder="Selecciona un método"
+          [appendTo]="'body'"
+          (onChange)="onMethodChange()" />
+      </div>
     </div>
-    <div>
-      <label class="block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1">Método</label>
-      <p-select
-        class="w-full"
-        [options]="methodOptions"
-        optionLabel="label"
-        optionValue="value"
-        [(ngModel)]="form.metodoPagoId"
-        placeholder="Selecciona un método configurado"
-        (onChange)="onMethodChange()" />
-      @if (selectedMethod; as method) {
-        <div class="mt-2 rounded-lg bg-gray-50 border border-gray-200 p-3 text-xs text-gray-600 dark:text-slate-300 space-y-1">
-          <p><strong>{{ tipoLabel(method.tipo) }}</strong></p>
-          @if (method.banco) {
-            <p class="flex items-center gap-2">
-              @if (bankLogo(method.banco); as logo) {
-                <img [src]="logo" [alt]="bankLabel(method.banco)" class="h-5 w-5 object-contain rounded-sm bg-white p-0.5" />
-              }
-              <span>Banco: {{ bankLabel(method.banco) }}</span>
-            </p>
-          }
-          @if (method.cuenta) { <p>Cuenta: {{ method.cuenta }}</p> }
-          @if (method.titular) { <p>Titular: {{ method.titular }}</p> }
-          @if (method.cedula) { <p>Cédula/RIF: {{ method.cedula }}</p> }
-          @if (method.telefono) { <p>Teléfono: {{ method.telefono }}</p> }
-          @if (method.email) { <p>Email: {{ method.email }}</p> }
-          @if (method.instrucciones) { <p>{{ method.instrucciones }}</p> }
+
+    @if (selectedMethod; as method) {
+      <div class="rounded-lg border border-gray-200 bg-gray-50 dark:border-slate-700 dark:bg-slate-800/50">
+        <div class="flex items-center justify-between gap-3 border-b border-gray-200 px-4 py-2.5 dark:border-slate-700">
+          <div class="flex min-w-0 items-center gap-2">
+            @if (bankLogo(method.banco); as logo) {
+              <img [src]="logo" [alt]="bankLabel(method.banco)" class="h-5 w-5 shrink-0 rounded-sm bg-white object-contain p-0.5" />
+            }
+            <p class="truncate text-sm font-semibold text-gray-900 dark:text-slate-100">{{ tipoLabel(method.tipo) }}</p>
+          </div>
+          <p-button
+            [label]="copiedKey() === 'all' ? 'Copiado' : 'Copiar datos'"
+            [icon]="copiedKey() === 'all' ? 'pi pi-check' : 'pi pi-copy'"
+            size="small"
+            [text]="true"
+            severity="secondary"
+            (onClick)="copyMethodData(method)" />
         </div>
-      }
+        @if (selectedMethodFields.length) {
+          <div class="grid grid-cols-1 gap-x-6 gap-y-2 px-4 py-3 sm:grid-cols-2">
+            @for (field of selectedMethodFields; track field.key) {
+              <div class="flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <p class="text-[10px] font-semibold uppercase tracking-wide text-gray-500 dark:text-slate-400">{{ field.label }}</p>
+                  <p class="truncate text-sm font-medium text-gray-900 dark:text-slate-100">{{ field.display }}</p>
+                </div>
+                <p-button
+                  [icon]="copiedKey() === field.key ? 'pi pi-check' : 'pi pi-copy'"
+                  [text]="true"
+                  [rounded]="true"
+                  size="small"
+                  severity="secondary"
+                  [pTooltip]="'Copiar ' + field.label.toLowerCase()"
+                  (onClick)="copyValue(field.value, field.key)" />
+              </div>
+            }
+          </div>
+        }
+        @if (method.instrucciones) {
+          <p class="border-t border-gray-200 px-4 py-2.5 text-xs text-gray-500 dark:border-slate-700 dark:text-slate-400">
+            {{ method.instrucciones }}
+          </p>
+        }
+      </div>
+    }
+
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div>
+        <label class="mb-1 block text-sm font-medium text-gray-700 dark:text-slate-200">Referencia</label>
+        <input pInputText class="w-full" [(ngModel)]="form.referencia" placeholder="Número de referencia" />
+      </div>
+      <div>
+        <label class="mb-1 block text-sm font-medium text-gray-700 dark:text-slate-200">
+          Nota <span class="text-xs font-normal text-gray-400">(opcional)</span>
+        </label>
+        <input pInputText class="w-full" [(ngModel)]="form.nota" placeholder="Comentario opcional" />
+      </div>
     </div>
+
     <div>
-      <label class="block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1">Referencia</label>
-      <input pInputText class="w-full" [(ngModel)]="form.referencia" placeholder="Número de referencia" />
-    </div>
-    <div>
-      <label class="block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1">Nota</label>
-      <input pInputText class="w-full" [(ngModel)]="form.nota" placeholder="Comentario opcional" />
-    </div>
-    <div>
-      <label class="block text-sm font-medium text-gray-700 dark:text-slate-200 mb-1">Comprobantes (máx. 3) *</label>
-      <input
-        type="file"
-        multiple
+      <div class="mb-1 flex items-center justify-between gap-2">
+        <label class="block text-sm font-medium text-gray-700 dark:text-slate-200">Comprobantes *</label>
+        <span class="text-[11px] text-gray-400 dark:text-slate-500">Máx. 3 archivos · Imagen o PDF</span>
+      </div>
+      <app-file-upload
+        #fileUpload
         accept="image/*,application/pdf"
-        class="block w-full text-sm text-gray-700 dark:text-slate-200 border border-gray-300 rounded-md p-2"
-        (change)="onFilesSelected($event)" />
-      @if (selectedFiles.length) {
-        <p class="text-xs text-gray-500 dark:text-slate-400 mt-1">{{ selectedFiles.length }} archivo(s) seleccionado(s)</p>
-      }
+        [multiple]="true"
+        [maxFiles]="3"
+        [compact]="true"
+        chooseLabel="Elegir archivos"
+        hint="Arrastra o selecciona imágenes o PDF (hasta 5MB)"
+        (fileSelect)="onFilesSelected($event)" />
     </div>
   </div>
   <ng-template pTemplate="footer">
-    <p-button label="Cancelar" severity="secondary" [text]="true" (onClick)="uploadVisible = false" />
-    <p-button label="Enviar comprobante" icon="pi pi-upload" [loading]="saving()" (onClick)="submit()" />
+    <div class="flex w-full items-center justify-end gap-2">
+      <p-button label="Cancelar" severity="secondary" [text]="true" (onClick)="uploadVisible = false" />
+      <p-button label="Enviar comprobante" icon="pi pi-upload" [loading]="saving()" (onClick)="submit()" />
+    </div>
   </ng-template>
 </p-dialog>

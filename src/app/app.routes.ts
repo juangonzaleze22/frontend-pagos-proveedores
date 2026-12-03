@@ -30,8 +30,13 @@ export const routes: Routes = [
     children: [
       {
         path: '',
-        redirectTo: 'organizations',
+        redirectTo: 'dashboard',
         pathMatch: 'full'
+      },
+      {
+        path: 'dashboard',
+        loadComponent: () =>
+          import('./platform/dashboard/dashboard').then(m => m.PlatformDashboard)
       },
       {
         path: 'organizations',

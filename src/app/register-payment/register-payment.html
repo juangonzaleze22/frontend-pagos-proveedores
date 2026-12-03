@@ -86,7 +86,6 @@
                 [hourFormat]="'24'"
                 id="date"
                 formControlName="fechaEnvio"
-                [showIcon]="true"
                 dateFormat="dd/mm/yy"
                 styleClass="w-full" />
               @if (paymentForm.get('fechaEnvio')?.invalid && paymentForm.get('fechaEnvio')?.touched) {
@@ -178,102 +177,6 @@
               }
             </div>
           </div>
-
-          <!-- Datos de las cuentas del proveedor para realizar el pago -->
-          @if (getPaymentAccountOptions().length > 0) {
-            <div class="rounded-lg border border-blue-200 dark:border-blue-800/50 bg-blue-50/60 dark:bg-blue-900/10 p-4">
-              <div class="flex items-center gap-2 mb-3">
-                <i class="pi pi-info-circle text-primary"></i>
-                <h4 class="text-sm font-bold text-gray-900 dark:text-white">
-                  Cuenta para enviar el pago
-                  <span class="font-normal text-gray-500 dark:text-gray-400">
-                    ({{ getExpectedAccountTypeLabel() }})
-                  </span>
-                </h4>
-              </div>
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                @for (account of getPaymentAccountOptions(); track $index) {
-                  <div
-                    tabindex="0"
-                    role="button"
-                    (click)="selectDestinationAccount(account)"
-                    (keydown.enter)="selectDestinationAccount(account)"
-                    (keydown.space)="selectDestinationAccount(account); $event.preventDefault()"
-                    class="rounded-lg border p-3 cursor-pointer transition-all"
-                    [ngClass]="isDestinationAccount(account)
-                      ? 'border-primary ring-2 ring-primary/40 shadow-sm bg-white dark:bg-slate-800'
-                      : 'border-gray-200 dark:border-gray-700 bg-white dark:bg-slate-800 hover:border-primary/50'">
-                    <div class="flex items-center justify-between gap-2 mb-1">
-                      <div class="flex items-center gap-2 min-w-0">
-                        @if (getAccountBankLogo(account); as bankLogo) {
-                          <img
-                            [src]="bankLogo"
-                            [alt]="getAccountBankName(account) || account.bank || 'Banco'"
-                            class="h-6 w-auto max-w-[2.75rem] object-contain shrink-0" />
-                        } @else {
-                          <i [class]="getAccountIcon(account.type) + ' text-primary text-sm shrink-0'"></i>
-                        }
-                        <span class="text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-gray-300 truncate">
-                          {{ getAccountTypeLabel(account.type) }}
-                        </span>
-                        @if (getAccountBankName(account)) {
-                          <span class="text-xs text-gray-500 dark:text-gray-400 truncate">· {{ getAccountBankName(account) }}</span>
-                        } @else if (account.bank) {
-                          <span class="text-xs text-gray-500 dark:text-gray-400 truncate">· {{ account.bank }}</span>
-                        }
-                      </div>
-                      @if (isDestinationAccount(account)) {
-                        <span class="inline-flex items-center gap-1 text-[10px] font-semibold text-primary shrink-0">
-                          <i class="pi pi-check-circle text-sm"></i>
-                          Usada
-                        </span>
-                      }
-                    </div>
-                    <div class="flex items-center gap-2">
-                      <p class="text-sm font-semibold font-mono text-gray-900 dark:text-white break-all">
-                        {{ getAccountMainValue(account) }}
-                      </p>
-                      <p-button
-                        icon="pi pi-copy"
-                        [text]="true"
-                        [rounded]="true"
-                        size="small"
-                        severity="secondary"
-                        pTooltip="Copiar todos los datos de la cuenta"
-                        tooltipPosition="top"
-                        (onClick)="copyAccountValue(account); $event.stopPropagation()" />
-                    </div>
-                    <div class="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-gray-500 dark:text-gray-400">
-                      @if (account.holderName) {
-                        <span>Titular: {{ account.holderName }}</span>
-                      }
-                      @if (account.holderId) {
-                        <span>CI: {{ account.holderId }}</span>
-                      }
-                    </div>
-                  </div>
-                }
-              </div>
-              <p class="text-xs text-gray-500 dark:text-gray-400 mt-3">
-                <i class="pi pi-info-circle mr-1"></i>
-                Haz clic en la cuenta a la que enviaste el pago. Quedará registrada como la cuenta usada para el pago.
-              </p>
-            </div>
-          }
-
-          <!-- Cuenta usada para el pago (opcional) -->
-          @if (getExpectedAccountType() && getPaymentAccountOptions().length === 0) {
-            <div>
-              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                Cuenta usada para el pago
-                <span class="text-xs text-gray-500 dark:text-gray-400 font-normal ml-1">(Opcional)</span>
-              </label>
-              <p class="text-xs text-gray-500 dark:text-gray-400">
-                <i class="pi pi-info-circle mr-1"></i>
-                El proveedor no tiene cuentas configuradas para este método de pago.
-              </p>
-            </div>
-          }
 
           <!-- Selección de Deuda -->
           <div>
@@ -450,19 +353,105 @@
           }
         </div>
 
-        <!-- Columna derecha: Adjuntar Comprobante -->
+        <!-- Columna derecha: Comprobante y cuenta de destino -->
         <div class="lg:col-span-1">
-          <div class="sticky top-6">
-            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-              Adjuntar Comprobante
-            </label>
-            <app-file-upload
-              #fileUpload
-              accept="image/*,.pdf"
-              [multiple]="true"
-              [maxFiles]="4"
-              [existingImageUrls]="existingReceiptUrls()"
-              (fileSelect)="onFileSelect($event)" />
+          <div class="sticky top-6 space-y-6">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                Adjuntar Comprobante
+              </label>
+              <app-file-upload
+                #fileUpload
+                accept="image/*,.pdf"
+                [multiple]="true"
+                [maxFiles]="4"
+                [existingImageUrls]="existingReceiptUrls()"
+                (fileSelect)="onFileSelect($event)" />
+            </div>
+
+            <!-- Datos de las cuentas del proveedor para realizar el pago -->
+            @if (getPaymentAccountOptions().length > 0) {
+              <div>
+                <div class="mb-2 flex items-center justify-between gap-2">
+                  <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                    Cuenta para enviar el pago
+                  </label>
+                  <span class="rounded-full bg-gray-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-gray-600 dark:bg-slate-800 dark:text-slate-300">
+                    {{ getExpectedAccountTypeLabel() }}
+                  </span>
+                </div>
+
+                <div class="space-y-3">
+                  @for (account of getPaymentAccountOptions(); track $index) {
+                    <div class="relative rounded-2xl bg-white p-4 shadow-sm ring-1 ring-black/5 dark:bg-slate-900 dark:ring-white/10">
+                      <div class="flex items-start gap-4">
+                        <span class="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl">
+                          @if (getAccountBankLogo(account); as bankLogo) {
+                            <img
+                              [src]="bankLogo"
+                              [alt]="getAccountBankName(account) || account.bank || 'Banco'"
+                              class="h-full w-full object-cover" />
+                          } @else {
+                            <span class="flex h-full w-full items-center justify-center bg-primary text-white">
+                              <i [class]="getAccountIcon(account.type) + ' text-xl'"></i>
+                            </span>
+                          }
+                        </span>
+
+                        <div class="min-w-0 flex-1 pr-8">
+                          <p class="text-[11px] font-semibold uppercase tracking-wider text-gray-400 dark:text-slate-400">
+                            {{ getAccountTypeLabel(account.type) }}
+                          </p>
+                          <p class="mt-0.5 truncate text-lg font-semibold text-gray-900 dark:text-white">
+                            {{ getAccountBankName(account) || account.bank || 'Cuenta' }}
+                          </p>
+                          <p class="mt-1 break-all text-2xl font-bold tracking-tight text-gray-900 dark:text-white">
+                            {{ getAccountMainValue(account) }}
+                          </p>
+                          @if (account.holderName || account.holderId) {
+                            <p class="mt-1 text-sm text-gray-500 dark:text-slate-400">
+                              @if (account.holderName) {
+                                {{ account.holderName }}
+                              }
+                              @if (account.holderName && account.holderId) {
+                                ·
+                              }
+                              @if (account.holderId) {
+                                CI {{ account.holderId }}
+                              }
+                            </p>
+                          }
+                        </div>
+
+                        <p-button
+                          class="absolute right-2 top-1/2 -translate-y-1/2"
+                          icon="pi pi-copy"
+                          [text]="true"
+                          [rounded]="true"
+                          severity="secondary"
+                          pTooltip="Copiar datos de la cuenta"
+                          tooltipPosition="left"
+                          (onClick)="copyAccountValue(account)" />
+                      </div>
+                    </div>
+                  }
+                </div>
+              </div>
+            }
+
+            <!-- Cuenta usada para el pago (opcional) -->
+            @if (getExpectedAccountType() && getPaymentAccountOptions().length === 0) {
+              <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                  Cuenta usada para el pago
+                  <span class="text-xs text-gray-500 dark:text-gray-400 font-normal ml-1">(Opcional)</span>
+                </label>
+                <p class="text-xs text-gray-500 dark:text-gray-400">
+                  <i class="pi pi-info-circle mr-1"></i>
+                  El proveedor no tiene cuentas configuradas para este método de pago.
+                </p>
+              </div>
+            }
           </div>
         </div>
       </div>

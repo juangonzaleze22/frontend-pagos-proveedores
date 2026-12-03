@@ -8,11 +8,13 @@ import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
 import { InputTextModule } from 'primeng/inputtext';
 import { SelectModule } from 'primeng/select';
+import { TextareaModule } from 'primeng/textarea';
 import { TagModule } from 'primeng/tag';
 import { ToastModule } from 'primeng/toast';
 import { TooltipModule } from 'primeng/tooltip';
 import { OrganizationService } from '../../shared/services/organization.service';
 import { SubscriptionService } from '../../shared/services/subscription.service';
+import { LazyImage } from '../../shared/components/ui/lazy-image/lazy-image';
 import { OnboardingCredentials, OrganizationDetail as OrgDetail } from '../../shared/models/organization.model';
 import {
   OrganizationSubscriptionData,
@@ -31,9 +33,11 @@ import {
     DialogModule,
     InputTextModule,
     SelectModule,
+    TextareaModule,
     TagModule,
     ToastModule,
-    TooltipModule
+    TooltipModule,
+    LazyImage
   ],
   providers: [MessageService],
   templateUrl: './organization-detail.html',
@@ -57,6 +61,21 @@ export class OrganizationDetail implements OnInit {
   subscriptionForm: any = {};
   temporaryUserPassword = signal<{ user: any; password: string } | null>(null);
   userPasswordVisible = false;
+
+  selectedPayment = signal<SubscriptionPayment | null>(null);
+  reviewVisible = false;
+  rejectVisible = false;
+  reviewAction = signal<'approve' | 'reject' | null>(null);
+  rejectReason = '';
+  rejectComment = '';
+  readonly rejectReasons = [
+    { label: 'Monto incompleto o incorrecto', value: 'Monto incompleto o incorrecto' },
+    { label: 'Cuenta o método de pago incorrecto', value: 'Cuenta o método de pago incorrecto' },
+    { label: 'Pago no realizado', value: 'Pago no realizado' },
+    { label: 'Comprobante ilegible o inválido', value: 'Comprobante ilegible o inválido' },
+    { label: 'Referencia duplicada', value: 'Referencia duplicada' },
+    { label: 'Otro (detallar en el comentario)', value: 'Otro' }
+  ];
 
   ngOnInit(): void {
     const id = Number(this.route.snapshot.paramMap.get('id'));
@@ -154,10 +173,49 @@ export class OrganizationDetail implements OnInit {
       });
   }
 
-  approvePayment(payment: SubscriptionPayment): void {
-    if (!confirm(`¿Aprobar el pago de $${payment.monto.toFixed(2)} de ${payment.organizacionNombre || 'la organización'}?`)) {
-      return;
-    }
+  openPaymentDetail(payment: SubscriptionPayment): void {
+    this.selectedPayment.set(payment);
+    this.rejectReason = '';
+    this.rejectComment = '';
+    this.reviewAction.set(null);
+    this.rejectVisible = false;
+    this.reviewVisible = true;
+  }
+
+  closePaymentReview(): void {
+    this.reviewVisible = false;
+    this.rejectVisible = false;
+    this.selectedPayment.set(null);
+  }
+
+  openRejectDialog(): void {
+    if (!this.selectedPayment()) return;
+    this.rejectReason = '';
+    this.rejectComment = '';
+    this.reviewVisible = false;
+    this.rejectVisible = true;
+  }
+
+  cancelReject(): void {
+    this.rejectVisible = false;
+    this.rejectReason = '';
+    this.rejectComment = '';
+    if (this.selectedPayment()) this.reviewVisible = true;
+  }
+
+  private finishReview(): void {
+    this.reviewAction.set(null);
+    this.reviewVisible = false;
+    this.rejectVisible = false;
+    this.selectedPayment.set(null);
+    const org = this.organization();
+    if (org) this.load(org.id);
+  }
+
+  approveSelectedPayment(): void {
+    const payment = this.selectedPayment();
+    if (!payment || this.reviewAction() !== null) return;
+    this.reviewAction.set('approve');
     this.subscriptionService.approvePayment(payment.id).subscribe({
       next: () => {
         this.messageService.add({
@@ -165,37 +223,63 @@ export class OrganizationDetail implements OnInit {
           summary: 'Pago aprobado',
           detail: 'La suscripción fue extendida.'
         });
-        const org = this.organization();
-        if (org) this.load(org.id);
+        this.finishReview();
       },
-      error: (error) =>
+      error: (error) => {
+        this.reviewAction.set(null);
         this.messageService.add({
           severity: 'error',
           summary: 'Error',
           detail: error?.message || 'No se pudo aprobar el pago'
-        })
+        });
+      }
     });
   }
 
-  rejectPayment(payment: SubscriptionPayment): void {
-    const motivo = prompt('Motivo del rechazo:');
-    if (!motivo?.trim()) return;
-    this.subscriptionService.rejectPayment(payment.id, motivo.trim()).subscribe({
+  rejectSelectedPayment(): void {
+    const payment = this.selectedPayment();
+    if (!payment || this.reviewAction() !== null) return;
+    if (!this.rejectReason) {
+      this.messageService.add({
+        severity: 'warn',
+        summary: 'Motivo requerido',
+        detail: 'Selecciona el motivo del rechazo para notificar a la organización.'
+      });
+      return;
+    }
+    if (this.rejectReason === 'Otro' && !this.rejectComment.trim()) {
+      this.messageService.add({
+        severity: 'warn',
+        summary: 'Detalle requerido',
+        detail: 'Describe brevemente qué debe corregir la organización.'
+      });
+      return;
+    }
+    const motivo =
+      this.rejectReason === 'Otro'
+        ? this.rejectComment.trim()
+        : this.rejectComment.trim()
+          ? `${this.rejectReason}: ${this.rejectComment.trim()}`
+          : this.rejectReason;
+
+    this.reviewAction.set('reject');
+    this.subscriptionService.rejectPayment(payment.id, motivo).subscribe({
       next: () => {
         this.messageService.add({
           severity: 'success',
           summary: 'Pago rechazado',
-          detail: 'Se notificó el motivo en el historial.'
+          detail: 'La organización verá el motivo en su historial.'
         });
-        const org = this.organization();
-        if (org) this.load(org.id);
+        this.finishReview();
       },
-      error: (error) =>
+      error: (error) => {
+        this.reviewAction.set(null);
         this.messageService.add({
           severity: 'error',
           summary: 'Error',
           detail: error?.message || 'No se pudo rechazar el pago'
-        })
+        });
+      }
     });
   }
 
@@ -234,6 +318,11 @@ export class OrganizationDetail implements OnInit {
       ADMIN_SUSPENDIDA: 'Suspendida'
     };
     return labels[estado] || estado;
+  }
+
+  isPdf(url: string | null | undefined): boolean {
+    if (!url) return false;
+    return url.split('?')[0].toLowerCase().endsWith('.pdf');
   }
 
   subscriptionSeverity(

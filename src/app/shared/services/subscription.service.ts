@@ -35,6 +35,15 @@ export class SubscriptionService {
       .pipe(tap((response) => response.data?.resumen && this.setSummary(response.data.resumen)));
   }
 
+  /** Plan configurado por el superadmin, expuesto públicamente para la landing. */
+  getPublicPlan(): Observable<
+    ApiResponse<{ planMonto: number; planMoneda: string; planDiasGracia: number; planDiasAviso: number }>
+  > {
+    return this.http.get<
+      ApiResponse<{ planMonto: number; planMoneda: string; planDiasGracia: number; planDiasAviso: number }>
+    >(`${this.orgUrl}/plan`);
+  }
+
   /** Obtiene la tasa oficial del BCV en tiempo real. */
   getBcvRate(): Observable<ApiResponse<{ value: number; source: string; date: string | null }>> {
     return this.http.get<ApiResponse<{ value: number; source: string; date: string | null }>>(

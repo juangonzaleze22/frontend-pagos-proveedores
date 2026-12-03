@@ -14,6 +14,13 @@
 
     <nav class="flex-1 px-3 py-4 space-y-1">
       <a
+        routerLink="/platform/dashboard"
+        routerLinkActive="bg-slate-800 text-white"
+        class="flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-colors">
+        <i class="pi pi-home"></i>
+        Resumen
+      </a>
+      <a
         routerLink="/platform/organizations"
         routerLinkActive="bg-slate-800 text-white"
         class="flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-colors">
@@ -85,6 +92,9 @@
         </button>
       </div>
       <nav class="space-y-1">
+        <a routerLink="/platform/dashboard" (click)="closeSidebar()" class="flex items-center gap-3 px-3 py-2 rounded-md text-sm text-slate-200 hover:bg-slate-800">
+          <i class="pi pi-home"></i> Resumen
+        </a>
         <a routerLink="/platform/organizations" (click)="closeSidebar()" class="flex items-center gap-3 px-3 py-2 rounded-md text-sm text-slate-200 hover:bg-slate-800">
           <i class="pi pi-building"></i> Organizaciones
         </a>

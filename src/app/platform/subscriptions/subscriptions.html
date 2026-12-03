@@ -1,236 +1,330 @@
 <div class="space-y-6">
-  <div>
-    <h1 class="text-2xl font-bold text-gray-900 dark:text-slate-100">Suscripciones</h1>
-    <p class="text-sm text-gray-500 dark:text-slate-400">Semáforo de vencimientos y validación de comprobantes de pago.</p>
+  <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+      <h1 class="text-2xl font-bold text-gray-900 dark:text-slate-100">Suscripciones</h1>
+      <p class="text-sm text-gray-500 dark:text-slate-400">
+        Vencimientos, comprobantes de pago y configuración del plan.
+      </p>
+    </div>
+    <p-button
+      label="Configuración"
+      icon="pi pi-sliders-h"
+      severity="secondary"
+      (onClick)="openTab('configuracion')" />
   </div>
 
   @if (subscriptions(); as subs) {
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-      <div class="bg-white dark:bg-slate-900 rounded-lg border border-gray-200 dark:border-slate-700 p-4">
+    <div class="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-6">
+      <div class="rounded-lg border border-gray-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900">
+        <p class="text-xs uppercase tracking-wide text-gray-500 dark:text-slate-400">Total</p>
+        <p class="text-2xl font-bold text-gray-900 dark:text-slate-100">{{ subs.summary.total }}</p>
+      </div>
+      <div class="rounded-lg border border-gray-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900">
         <p class="text-xs uppercase tracking-wide text-gray-500 dark:text-slate-400">Al día</p>
         <p class="text-2xl font-bold text-emerald-600">{{ subs.summary.alDia }}</p>
       </div>
-      <div class="bg-white dark:bg-slate-900 rounded-lg border border-gray-200 dark:border-slate-700 p-4">
+      <div class="rounded-lg border border-gray-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900">
         <p class="text-xs uppercase tracking-wide text-gray-500 dark:text-slate-400">Por vencer</p>
         <p class="text-2xl font-bold text-amber-600">{{ subs.summary.porVencer }}</p>
       </div>
-      <div class="bg-white dark:bg-slate-900 rounded-lg border border-gray-200 dark:border-slate-700 p-4">
+      <div class="rounded-lg border border-gray-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900">
+        <p class="text-xs uppercase tracking-wide text-gray-500 dark:text-slate-400">En gracia</p>
+        <p class="text-2xl font-bold text-orange-600">{{ subs.summary.enGracia }}</p>
+      </div>
+      <div class="rounded-lg border border-gray-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900">
         <p class="text-xs uppercase tracking-wide text-gray-500 dark:text-slate-400">Vencidas</p>
         <p class="text-2xl font-bold text-red-600">{{ subs.summary.vencidas }}</p>
       </div>
-      <div class="bg-white dark:bg-slate-900 rounded-lg border border-gray-200 dark:border-slate-700 p-4">
-        <p class="text-xs uppercase tracking-wide text-gray-500 dark:text-slate-400">Pagos por validar</p>
-        <p class="text-2xl font-bold text-blue-600">{{ subs.summary.pagosPendientes }}</p>
+      <div class="rounded-lg border border-gray-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900">
+        <p class="text-xs uppercase tracking-wide text-gray-500 dark:text-slate-400">Por validar</p>
+        <p class="text-2xl font-bold text-blue-600">{{ subs.summary.pendientesValidacion }}</p>
       </div>
     </div>
   }
 
-  <div class="bg-white dark:bg-slate-900 rounded-lg border border-gray-200 dark:border-slate-700 p-4">
-    <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-3">
-      <div>
-        <p class="text-sm font-semibold text-gray-900 dark:text-slate-100">Configuración global de pagos</p>
-        <p class="text-xs text-gray-500 dark:text-slate-400">Estos datos aplican a todas las organizaciones.</p>
-      </div>
-      <div class="flex flex-col sm:flex-row gap-2 sm:items-end">
-        <div>
-          <label class="block text-xs text-gray-500 dark:text-slate-400 mb-1">Tasa de cambio (Bs por USD)</label>
-          <input pInputText type="number" min="0" step="0.0001" class="w-44" [(ngModel)]="tasaCambioBs" />
-        </div>
-        <p-button
-          label="Tasa BCV"
-          icon="pi pi-refresh"
-          severity="secondary"
-          [loading]="syncingBcv"
-          (onClick)="syncBcvRate()" />
-        <p-button label="Guardar tasa" icon="pi pi-save" [loading]="savingRate" (onClick)="saveRate()" />
-        <p-button label="Métodos de pago" icon="pi pi-credit-card" severity="secondary" (onClick)="openMethods()" />
-      </div>
-    </div>
-    @if (methods().length) {
-      <div class="flex flex-wrap gap-2 mt-3">
-        @for (method of methods(); track method.id) {
-          <span class="inline-flex items-center gap-2 rounded-full bg-gray-100 dark:bg-slate-800 px-3 py-1 text-xs text-gray-700 dark:text-slate-200">
-            @if (bankLogo(method.banco); as logo) {
-              <img [src]="logo" [alt]="bankLabel(method.banco)" class="h-4 w-4 object-contain rounded-sm bg-white p-0.5" />
-            } @else {
-              <i class="pi pi-credit-card"></i>
-            }
-            {{ methodTypeLabel(method.tipo) }}
-            @if (method.banco) { · {{ bankLabel(method.banco) }} }
-            @if (method.cuenta) { · {{ method.cuenta }} }
-            @if (method.telefono) { · {{ method.telefono }} }
-            @if (method.email) { · {{ method.email }} }
-            @if (!method.activo) { (inactivo) }
-          </span>
+  <div class="flex flex-col gap-1 rounded-lg bg-gray-100 p-1 sm:w-fit sm:flex-row dark:bg-slate-800">
+    <button type="button" [class]="tabClass('resumen')" (click)="openTab('resumen')">
+      <i class="pi pi-building mr-2"></i>Organizaciones
+    </button>
+    <button type="button" [class]="tabClass('comprobantes')" (click)="openTab('comprobantes')">
+      <i class="pi pi-file-edit mr-2"></i>Comprobantes
+      @if (payments()?.summary; as ps) {
+        @if (ps.pendientes > 0) {
+          <span class="ml-2 rounded-full bg-blue-600 px-2 py-0.5 text-xs font-semibold text-white">{{ ps.pendientes }}</span>
         }
-      </div>
-    } @else {
-      <p class="text-xs text-amber-700 dark:text-amber-400 mt-3">No hay métodos de pago globales configurados.</p>
-    }
+      }
+    </button>
+    <button type="button" [class]="tabClass('configuracion')" (click)="openTab('configuracion')">
+      <i class="pi pi-sliders-h mr-2"></i>Configuración
+    </button>
   </div>
 
-  <div class="bg-white dark:bg-slate-900 rounded-lg border border-gray-200 dark:border-slate-700 p-4">
-    <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-3">
-      <div>
-        <p class="text-sm font-semibold text-gray-900 dark:text-slate-100">Plan de suscripción</p>
-        <p class="text-xs text-gray-500 dark:text-slate-400">
-          Precio y condiciones por defecto. Al crear una organización, el monto se mostrará bloqueado con este valor.
+  @if (activeTab() === 'resumen') {
+    <div class="space-y-4">
+      <div class="rounded-lg border border-gray-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900">
+        <div class="flex flex-col gap-3 md:flex-row">
+          <div class="flex-1">
+            <p-iconfield iconPosition="left" class="w-full">
+              <p-inputicon>
+                <i class="pi pi-search"></i>
+              </p-inputicon>
+              <input
+                pInputText
+                class="w-full"
+                placeholder="Buscar organización o RIF"
+                [(ngModel)]="search"
+                (keyup.enter)="applyFilters()" />
+            </p-iconfield>
+          </div>
+          <p-select
+            class="min-w-[200px]"
+            [options]="statusOptions"
+            optionLabel="label"
+            optionValue="value"
+            [(ngModel)]="estadoSuscripcion"
+            placeholder="Estado de suscripción"
+            (onChange)="applyFilters()" />
+          <p-button label="Filtrar" icon="pi pi-filter" severity="secondary" (onClick)="applyFilters()" />
+        </div>
+      </div>
+
+      <div class="rounded-lg border border-gray-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900">
+        <div class="mb-3 flex items-center justify-between">
+          <div>
+            <p class="text-sm font-semibold text-gray-900 dark:text-slate-100">Estado de organizaciones</p>
+            <p class="text-xs text-gray-500 dark:text-slate-400">Semáforo de vencimiento por organización.</p>
+          </div>
+        </div>
+
+        <p-table [value]="subscriptions()?.data || []" [loading]="loadingSubscriptions()" responsiveLayout="scroll">
+          <ng-template pTemplate="header">
+            <tr>
+              <th>Organización</th>
+              <th class="text-center">Semáforo</th>
+              <th class="text-center">Próximo pago</th>
+              <th class="text-right">Monto</th>
+              <th class="text-center">Días</th>
+              <th class="text-center">Comprobantes</th>
+              <th class="text-center">Acciones</th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-org>
+            <tr>
+              <td>
+                <span class="block font-medium text-gray-900 dark:text-slate-100">{{ org.nombre }}</span>
+                <span class="block text-xs text-gray-500 dark:text-slate-400">{{ org.rif || 'Sin RIF' }}</span>
+              </td>
+              <td class="text-center">
+                <p-tag
+                  [value]="subscriptionLabel(org.suscripcion.estadoSemaforo)"
+                  [severity]="subscriptionSeverity(org.suscripcion.estadoSemaforo)" />
+              </td>
+              <td class="text-center text-sm">
+                {{ org.suscripcion.fechaProximoPago ? (org.suscripcion.fechaProximoPago | date:'dd/MM/yyyy') : 'Sin configurar' }}
+              </td>
+              <td class="text-right text-sm font-medium">${{ org.suscripcion.monto | number:'1.2-2' }}</td>
+              <td class="text-center text-sm">{{ org.suscripcion.diasParaVencimiento ?? '-' }}</td>
+              <td class="text-center">
+                @if (org.pagosPendientes > 0) {
+                  <span class="inline-flex items-center rounded-full bg-blue-50 px-2 py-0.5 text-xs font-semibold text-blue-700 dark:bg-blue-950/40 dark:text-blue-300">
+                    {{ org.pagosPendientes }} por validar
+                  </span>
+                } @else {
+                  <span class="text-xs text-gray-400">—</span>
+                }
+              </td>
+              <td class="text-center">
+                <p-button
+                  icon="pi pi-eye"
+                  [text]="true"
+                  [rounded]="true"
+                  severity="secondary"
+                  pTooltip="Ver detalle"
+                  tooltipPosition="top"
+                  [routerLink]="['/platform/organizations', org.id]" />
+              </td>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="emptymessage">
+            <tr><td colspan="7" class="py-8 text-center text-gray-500 dark:text-slate-400">No hay organizaciones en este filtro.</td></tr>
+          </ng-template>
+        </p-table>
+      </div>
+    </div>
+  }
+
+  @if (activeTab() === 'comprobantes') {
+    <div class="rounded-lg border border-gray-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900">
+      <div class="mb-3 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+        <div>
+          <p class="text-sm font-semibold text-gray-900 dark:text-slate-100">Comprobantes de pago</p>
+          <p class="text-xs text-gray-500 dark:text-slate-400">Aprueba o rechaza los pagos reportados por las organizaciones.</p>
+        </div>
+        <p-select
+          class="min-w-[180px]"
+          [options]="paymentStatusOptions"
+          optionLabel="label"
+          optionValue="value"
+          [(ngModel)]="estadoPago"
+          (onChange)="loadPayments()" />
+      </div>
+
+      <p-table [value]="payments()?.data || []" [loading]="loadingPayments()" responsiveLayout="scroll">
+        <ng-template pTemplate="header">
+          <tr>
+            <th>Organización</th>
+            <th>Fecha pago</th>
+            <th class="text-right">Monto</th>
+            <th>Método</th>
+            <th>Referencia</th>
+            <th>Comprobantes</th>
+            <th class="text-center">Estado</th>
+            <th class="text-center">Acciones</th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-payment>
+          <tr>
+            <td class="font-medium text-gray-900 dark:text-slate-100">{{ payment.organizacionNombre || payment.organizacionId }}</td>
+            <td>{{ payment.fechaPago | date:'dd/MM/yyyy' }}</td>
+            <td class="text-right">${{ payment.monto | number:'1.2-2' }}</td>
+            <td>{{ payment.metodo }}</td>
+            <td class="text-gray-600 dark:text-slate-300">{{ payment.referencia || '-' }}</td>
+            <td>
+              @if (payment.comprobantes?.length) {
+                <div class="flex flex-wrap items-center gap-2">
+                  @for (url of payment.comprobantes; track url; let i = $index) {
+                    @if (isPdf(url)) {
+                      <a
+                        [href]="url"
+                        target="_blank"
+                        rel="noopener"
+                        [pTooltip]="'Comprobante ' + (i + 1) + ' (PDF)'"
+                        class="flex h-12 w-12 items-center justify-center rounded-md border border-gray-200 bg-red-50 text-red-600 transition hover:bg-red-100 dark:border-slate-700 dark:bg-red-950/40 dark:text-red-400 dark:hover:bg-red-950/60">
+                        <i class="pi pi-file-pdf text-xl"></i>
+                      </a>
+                    } @else {
+                      <div
+                        class="h-12 w-12 shrink-0 cursor-zoom-in overflow-hidden rounded-md border border-gray-200 bg-gray-50 dark:border-slate-700 dark:bg-slate-800"
+                        style="width: 48px; height: 48px;">
+                        <app-lazy-image
+                          [src]="url"
+                          [alt]="'Comprobante ' + (i + 1)"
+                          width="48px"
+                          height="48px"
+                          objectFit="cover"
+                          [rounded]="false"
+                          [preview]="true" />
+                      </div>
+                    }
+                  }
+                </div>
+              } @else {
+                <span class="text-xs text-gray-400">Sin archivo</span>
+              }
+            </td>
+            <td class="text-center">
+              <p-tag [value]="payment.estado" [severity]="paymentSeverity(payment.estado)" />
+              @if (payment.motivoRechazo) {
+                <span class="mt-1 block text-xs text-red-600">{{ payment.motivoRechazo }}</span>
+              }
+            </td>
+            <td>
+              @if (payment.estado === 'PENDIENTE') {
+                <div class="flex items-center justify-center gap-1">
+                  <p-button icon="pi pi-check" [text]="true" severity="success" pTooltip="Aprobar" (onClick)="approve(payment)" />
+                  <p-button icon="pi pi-times" [text]="true" severity="danger" pTooltip="Rechazar" (onClick)="reject(payment)" />
+                </div>
+              } @else {
+                <span class="text-xs text-gray-400">Revisado</span>
+              }
+            </td>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="emptymessage">
+          <tr><td colspan="8" class="py-8 text-center text-gray-500 dark:text-slate-400">No hay comprobantes en este filtro.</td></tr>
+        </ng-template>
+      </p-table>
+    </div>
+  }
+
+  @if (activeTab() === 'configuracion') {
+    <div class="space-y-4">
+      <div class="rounded-lg border border-gray-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900">
+        <div class="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+          <div>
+            <p class="text-sm font-semibold text-gray-900 dark:text-slate-100">Plan de suscripción</p>
+            <p class="text-xs text-gray-500 dark:text-slate-400">
+              Precio y condiciones por defecto. Al crear una organización, el monto se mostrará bloqueado con este valor.
+            </p>
+          </div>
+          <div class="flex flex-col gap-2 sm:flex-row sm:items-end">
+            <div>
+              <label class="mb-1 block text-xs text-gray-500 dark:text-slate-400">Precio mensual (USD)</label>
+              <input pInputText type="number" min="0" step="0.01" class="w-40" [(ngModel)]="plan.monto" />
+            </div>
+            <div>
+              <label class="mb-1 block text-xs text-gray-500 dark:text-slate-400">Días de gracia</label>
+              <input pInputText type="number" min="0" class="w-28" [(ngModel)]="plan.diasGracia" />
+            </div>
+            <div>
+              <label class="mb-1 block text-xs text-gray-500 dark:text-slate-400">Días de aviso</label>
+              <input pInputText type="number" min="0" class="w-28" [(ngModel)]="plan.diasAviso" />
+            </div>
+            <p-button label="Guardar plan" icon="pi pi-save" [loading]="savingPlan" (onClick)="savePlan()" />
+          </div>
+        </div>
+        <p class="mt-3 text-xs text-gray-500 dark:text-slate-400">
+          Plan actual: <strong>${{ plan.monto | number:'1.2-2' }}</strong> mensual ·
+          {{ plan.diasGracia }} día(s) de gracia · aviso {{ plan.diasAviso }} día(s) antes.
         </p>
       </div>
-      <div class="flex flex-col sm:flex-row gap-2 sm:items-end">
-        <div>
-          <label class="block text-xs text-gray-500 dark:text-slate-400 mb-1">Precio mensual (USD)</label>
-          <input pInputText type="number" min="0" step="0.01" class="w-40" [(ngModel)]="plan.monto" />
+
+      <div class="rounded-lg border border-gray-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900">
+        <div class="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+          <div>
+            <p class="text-sm font-semibold text-gray-900 dark:text-slate-100">Tasa de cambio y métodos de pago</p>
+            <p class="text-xs text-gray-500 dark:text-slate-400">Estos datos aplican a todas las organizaciones.</p>
+          </div>
+          <div class="flex flex-col gap-2 sm:flex-row sm:items-end">
+            <div>
+              <label class="mb-1 block text-xs text-gray-500 dark:text-slate-400">Tasa (Bs por USD)</label>
+              <input pInputText type="number" min="0" step="0.0001" class="w-44" [(ngModel)]="tasaCambioBs" />
+            </div>
+            <p-button
+              label="Tasa BCV"
+              icon="pi pi-refresh"
+              severity="secondary"
+              [loading]="syncingBcv"
+              (onClick)="syncBcvRate()" />
+            <p-button label="Guardar tasa" icon="pi pi-save" [loading]="savingRate" (onClick)="saveRate()" />
+            <p-button label="Métodos de pago" icon="pi pi-credit-card" severity="secondary" (onClick)="openMethods()" />
+          </div>
         </div>
-        <div>
-          <label class="block text-xs text-gray-500 dark:text-slate-400 mb-1">Días de gracia</label>
-          <input pInputText type="number" min="0" class="w-28" [(ngModel)]="plan.diasGracia" />
-        </div>
-        <div>
-          <label class="block text-xs text-gray-500 dark:text-slate-400 mb-1">Días de aviso</label>
-          <input pInputText type="number" min="0" class="w-28" [(ngModel)]="plan.diasAviso" />
-        </div>
-        <p-button label="Guardar plan" icon="pi pi-save" [loading]="savingPlan" (onClick)="savePlan()" />
+
+        @if (methods().length) {
+          <div class="mt-4 flex flex-wrap gap-2">
+            @for (method of methods(); track method.id) {
+              <span class="inline-flex items-center gap-2 rounded-full bg-gray-100 px-3 py-1 text-xs text-gray-700 dark:bg-slate-800 dark:text-slate-200">
+                @if (bankLogo(method.banco); as logo) {
+                  <img [src]="logo" [alt]="bankLabel(method.banco)" class="h-4 w-4 rounded-sm bg-white object-contain p-0.5" />
+                } @else {
+                  <i class="pi pi-credit-card"></i>
+                }
+                {{ methodTypeLabel(method.tipo) }}
+                @if (method.banco) { · {{ bankLabel(method.banco) }} }
+                @if (method.cuenta) { · {{ method.cuenta }} }
+                @if (method.telefono) { · {{ method.telefono }} }
+                @if (method.email) { · {{ method.email }} }
+                @if (!method.activo) { (inactivo) }
+              </span>
+            }
+          </div>
+        } @else {
+          <p class="mt-3 text-xs text-amber-700 dark:text-amber-400">No hay métodos de pago globales configurados.</p>
+        }
       </div>
     </div>
-    <p class="text-xs text-gray-500 dark:text-slate-400 mt-3">
-      Plan actual: <strong>${{ plan.monto | number:'1.2-2' }}</strong> mensual ·
-      {{ plan.diasGracia }} día(s) de gracia · aviso {{ plan.diasAviso }} día(s) antes.
-    </p>
-  </div>
-
-  <div class="bg-white dark:bg-slate-900 rounded-lg border border-gray-200 dark:border-slate-700 p-4">
-    <div class="flex flex-col md:flex-row gap-3 mb-4">
-      <div class="flex-1">
-        <p-iconfield iconPosition="left" class="w-full">
-          <p-inputicon>
-            <i class="pi pi-search"></i>
-          </p-inputicon>
-          <input
-            pInputText
-            class="w-full"
-            placeholder="Buscar organización o referencia"
-            [(ngModel)]="search"
-            (keyup.enter)="applyFilters()" />
-        </p-iconfield>
-      </div>
-      <p-select
-        class="min-w-[180px]"
-        [options]="statusOptions"
-        optionLabel="label"
-        optionValue="value"
-        [(ngModel)]="estadoSuscripcion"
-        placeholder="Estado suscripción" />
-      <p-button label="Filtrar" icon="pi pi-filter" severity="secondary" (onClick)="applyFilters()" />
-    </div>
-  </div>
-
-  <div class="bg-white dark:bg-slate-900 rounded-lg border border-gray-200 dark:border-slate-700 p-4">
-    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-3">
-      <p class="text-sm font-semibold text-gray-900 dark:text-slate-100">Comprobantes de pago</p>
-      <p-select
-        class="min-w-[180px]"
-        [options]="paymentStatusOptions"
-        optionLabel="label"
-        optionValue="value"
-        [(ngModel)]="estadoPago"
-        (onChange)="loadPayments()" />
-    </div>
-
-    <p-table [value]="payments()?.data || []" [loading]="loadingPayments()" responsiveLayout="scroll">
-      <ng-template pTemplate="header">
-        <tr>
-          <th>Organización</th>
-          <th>Fecha pago</th>
-          <th class="text-right">Monto</th>
-          <th>Método</th>
-          <th>Referencia</th>
-          <th>Comprobantes</th>
-          <th class="text-center">Estado</th>
-          <th class="text-center">Acciones</th>
-        </tr>
-      </ng-template>
-      <ng-template pTemplate="body" let-payment>
-        <tr>
-          <td class="font-medium text-gray-900 dark:text-slate-100">{{ payment.organizacionNombre || payment.organizacionId }}</td>
-          <td>{{ payment.fechaPago | date:'dd/MM/yyyy' }}</td>
-          <td class="text-right">${{ payment.monto | number:'1.2-2' }}</td>
-          <td>{{ payment.metodo }}</td>
-          <td class="text-gray-600 dark:text-slate-300">{{ payment.referencia || '-' }}</td>
-          <td>
-            @if (payment.comprobantes?.length) {
-              @for (url of payment.comprobantes; track url; let i = $index) {
-                <a [href]="url" target="_blank" rel="noopener" class="text-primary text-xs underline mr-2">
-                  Archivo {{ i + 1 }}
-                </a>
-              }
-            } @else {
-              <span class="text-xs text-gray-400">Sin archivo</span>
-            }
-          </td>
-          <td class="text-center">
-            <p-tag [value]="payment.estado" [severity]="paymentSeverity(payment.estado)" />
-            @if (payment.motivoRechazo) {
-              <span class="block text-xs text-red-600 mt-1">{{ payment.motivoRechazo }}</span>
-            }
-          </td>
-          <td>
-            @if (payment.estado === 'PENDIENTE') {
-              <div class="flex items-center justify-center gap-1">
-                <p-button icon="pi pi-check" [text]="true" severity="success" pTooltip="Aprobar" (onClick)="approve(payment)" />
-                <p-button icon="pi pi-times" [text]="true" severity="danger" pTooltip="Rechazar" (onClick)="reject(payment)" />
-              </div>
-            } @else {
-              <span class="text-xs text-gray-400">Revisado</span>
-            }
-          </td>
-        </tr>
-      </ng-template>
-      <ng-template pTemplate="emptymessage">
-        <tr><td colspan="8" class="text-center text-gray-500 dark:text-slate-400 py-8">No hay comprobantes en este filtro.</td></tr>
-      </ng-template>
-    </p-table>
-  </div>
-
-  <div class="bg-white dark:bg-slate-900 rounded-lg border border-gray-200 dark:border-slate-700 p-4">
-    <p class="text-sm font-semibold text-gray-900 dark:text-slate-100 mb-3">Estado de organizaciones</p>
-    <p-table [value]="subscriptions()?.data || []" [loading]="loadingSubscriptions()" responsiveLayout="scroll">
-      <ng-template pTemplate="header">
-        <tr>
-          <th>Organización</th>
-          <th>Próximo pago</th>
-          <th class="text-right">Monto</th>
-          <th class="text-center">Días</th>
-          <th class="text-center">Semáforo</th>
-          <th class="text-center">Comprobantes pendientes</th>
-          <th class="text-center">Acciones</th>
-        </tr>
-      </ng-template>
-      <ng-template pTemplate="body" let-org>
-        <tr>
-          <td>
-            <span class="block font-medium text-gray-900 dark:text-slate-100">{{ org.nombre }}</span>
-            <span class="block text-xs text-gray-500 dark:text-slate-400">{{ org.rif || 'Sin RIF' }}</span>
-          </td>
-          <td>{{ org.suscripcion.fechaProximoPago ? (org.suscripcion.fechaProximoPago | date:'dd/MM/yyyy') : 'Sin configurar' }}</td>
-          <td class="text-right">${{ org.suscripcion.monto | number:'1.2-2' }}</td>
-          <td class="text-center">{{ org.suscripcion.diasParaVencimiento ?? '-' }}</td>
-          <td class="text-center">
-            <p-tag
-              [value]="subscriptionLabel(org.suscripcion.estadoSemaforo)"
-              [severity]="subscriptionSeverity(org.suscripcion.estadoSemaforo)" />
-          </td>
-          <td class="text-center">{{ org.pagosPendientes }}</td>
-          <td class="text-center">
-            <a [routerLink]="['/platform/organizations', org.id]" class="text-primary text-sm underline">Ver detalle</a>
-          </td>
-        </tr>
-      </ng-template>
-      <ng-template pTemplate="emptymessage">
-        <tr><td colspan="7" class="text-center text-gray-500 dark:text-slate-400 py-8">No hay organizaciones en este filtro.</td></tr>
-      </ng-template>
-    </p-table>
-  </div>
+  }
 </div>
 
 

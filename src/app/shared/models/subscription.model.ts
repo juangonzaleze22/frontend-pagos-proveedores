@@ -111,6 +111,10 @@ export interface SubscriptionListResponse {
   }[];
   summary: {
     total: number;
+    activas: number;
+    suspendidas: number;
+    usuarios: number;
+    proveedores: number;
     alDia: number;
     porVencer: number;
     enGracia: number;

@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, ViewChild, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MessageService } from 'primeng/api';
@@ -9,8 +9,11 @@ import { InputTextModule } from 'primeng/inputtext';
 import { SelectModule } from 'primeng/select';
 import { TagModule } from 'primeng/tag';
 import { ToastModule } from 'primeng/toast';
+import { TooltipModule } from 'primeng/tooltip';
 import { AppHeader } from '../../shared/components/layout/app-header/app-header';
 import { PageContainer } from '../../shared/components/layout/page-container/page-container';
+import { LazyImage } from '../../shared/components/ui/lazy-image/lazy-image';
+import { FileUploadComponent } from '../../shared/components/ui/file-upload/file-upload';
 import { SubscriptionService } from '../../shared/services/subscription.service';
 import { bankDisplayLabel, findBank } from '../../shared/data/venezuelan-banks';
 import {
@@ -33,7 +36,10 @@ import {
     InputTextModule,
     SelectModule,
     TagModule,
-    ToastModule
+    ToastModule,
+    TooltipModule,
+    LazyImage,
+    FileUploadComponent
   ],
   providers: [MessageService],
   templateUrl: './subscription-settings.html',
@@ -48,6 +54,9 @@ export class SubscriptionSettings implements OnInit {
   saving = signal(false);
   uploadVisible = false;
   selectedFiles: File[] = [];
+  copiedKey = signal<string | null>(null);
+
+  @ViewChild('fileUpload') fileUploadComponent?: FileUploadComponent;
 
   form = {
     monto: 0,
@@ -81,6 +90,53 @@ export class SubscriptionSettings implements OnInit {
 
   get selectedMethod(): SubscriptionPaymentMethod | null {
     return this.metodosPago.find((method) => method.id === Number(this.form.metodoPagoId)) || null;
+  }
+
+  get selectedMethodFields(): { label: string; value: string; display: string; key: string }[] {
+    const method = this.selectedMethod;
+    if (!method) return [];
+    const fields: { label: string; value: string; display: string; key: string }[] = [];
+    const add = (label: string, value: string | null | undefined, key: string, display?: string) => {
+      if (value) fields.push({ label, value, display: display || value, key });
+    };
+    if (method.banco) {
+      add('Banco', method.banco, 'banco', bankDisplayLabel(method.banco));
+    }
+    add('Cuenta', method.cuenta, 'cuenta');
+    add('Cédula/RIF', method.cedula, 'cedula');
+    add('Teléfono', method.telefono, 'telefono');
+    add('Email', method.email, 'email');
+    add('Titular', method.titular, 'titular');
+    return fields;
+  }
+
+  buildMethodCopyText(method: SubscriptionPaymentMethod): string {
+    return [method.banco, method.cuenta, method.cedula, method.telefono, method.email]
+      .filter((value): value is string => !!value)
+      .join('\n');
+  }
+
+  copyValue(value: string | null | undefined, key: string): void {
+    if (!value || !navigator.clipboard) return;
+    navigator.clipboard
+      .writeText(value)
+      .then(() => this.flashCopied(key))
+      .catch(() => this.messageService.add({
+        severity: 'error',
+        summary: 'Error',
+        detail: 'No se pudo copiar el dato'
+      }));
+  }
+
+  copyMethodData(method: SubscriptionPaymentMethod): void {
+    this.copyValue(this.buildMethodCopyText(method), 'all');
+  }
+
+  private flashCopied(key: string): void {
+    this.copiedKey.set(key);
+    setTimeout(() => {
+      if (this.copiedKey() === key) this.copiedKey.set(null);
+    }, 1500);
   }
 
   methodLabel(method: SubscriptionPaymentMethod): string {
@@ -164,15 +220,19 @@ export class SubscriptionSettings implements OnInit {
     };
     this.selectedFiles = [];
     this.uploadVisible = true;
+    setTimeout(() => this.fileUploadComponent?.clear(), 0);
   }
 
-  onFilesSelected(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    this.selectedFiles = Array.from(input.files || []).slice(0, 3);
+  onFilesSelected(files: File[]): void {
+    this.selectedFiles = (files || []).slice(0, 3);
   }
 
   submit(): void {
     if (this.saving()) return;
+    const files =
+      (this.fileUploadComponent?.getSelectedFiles() ?? []).length > 0
+        ? this.fileUploadComponent!.getSelectedFiles()
+        : this.selectedFiles;
     if (!this.form.metodoPagoId) {
       this.messageService.add({
         severity: 'warn',
@@ -181,7 +241,7 @@ export class SubscriptionSettings implements OnInit {
       });
       return;
     }
-    if (this.selectedFiles.length === 0) {
+    if (files.length === 0) {
       this.messageService.add({
         severity: 'warn',
         summary: 'Comprobante requerido',
@@ -199,12 +259,14 @@ export class SubscriptionSettings implements OnInit {
         metodoPagoId: Number(this.form.metodoPagoId),
         referencia: this.form.referencia,
         nota: this.form.nota,
-        comprobantes: this.selectedFiles
+        comprobantes: files
       })
       .subscribe({
         next: () => {
           this.saving.set(false);
           this.uploadVisible = false;
+          this.selectedFiles = [];
+          this.fileUploadComponent?.clear();
           this.messageService.add({
             severity: 'success',
             summary: 'Comprobante enviado',
@@ -221,6 +283,56 @@ export class SubscriptionSettings implements OnInit {
           });
         }
       });
+  }
+
+  isPdf(url: string | null | undefined): boolean {
+    if (!url) return false;
+    return url.split('?')[0].toLowerCase().endsWith('.pdf');
+  }
+
+  relativeDueLabel(dias: number | null): string {
+    if (dias === null) return 'Sin fecha configurada';
+    if (dias > 0) return `Faltan ${dias} día(s)`;
+    if (dias === 0) return 'Vence hoy';
+    return `Vencida hace ${Math.abs(dias)} día(s)`;
+  }
+
+  statusMessage(estado: string | undefined, dias: number | null): string {
+    switch (estado) {
+      case 'AL_DIA':
+        return 'Tu suscripción está al día. No tienes pagos pendientes.';
+      case 'POR_VENCER':
+        return dias === 0
+          ? 'Tu pago vence hoy. Sube el comprobante para mantener el acceso sin interrupciones.'
+          : `Tu próximo pago vence en ${dias ?? 0} día(s). Sube el comprobante para renovar la suscripción.`;
+      case 'EN_GRACIA':
+        return 'Tu suscripción está en período de gracia. Regulariza el pago para evitar la suspensión.';
+      case 'PENDIENTE_VALIDACION':
+        return 'Recibimos tu comprobante. Está pendiente de validación por la plataforma.';
+      case 'VENCIDA':
+        return 'Tu suscripción está vencida. Las operaciones están bloqueadas hasta que se apruebe un pago.';
+      case 'ADMIN_SUSPENDIDA':
+        return 'Tu suscripción fue suspendida por la plataforma. Contacta al administrador.';
+      default:
+        return 'Aún no hay un plan configurado para tu organización.';
+    }
+  }
+
+  statusDotClass(estado: string | undefined): string {
+    switch (estado) {
+      case 'AL_DIA':
+        return 'bg-emerald-500';
+      case 'POR_VENCER':
+      case 'EN_GRACIA':
+        return 'bg-amber-500';
+      case 'PENDIENTE_VALIDACION':
+        return 'bg-blue-500';
+      case 'VENCIDA':
+      case 'ADMIN_SUSPENDIDA':
+        return 'bg-red-500';
+      default:
+        return 'bg-gray-400 dark:bg-slate-500';
+    }
   }
 
   statusLabel(estado: string | undefined): string {

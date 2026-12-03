@@ -44,9 +44,9 @@
 
             <div class="shrink-0 sm:text-right">
               <div class="flex items-end sm:justify-end gap-1.5">
-                <span class="text-sm font-semibold text-[var(--lp-muted)]">USD</span>
+                <span class="text-sm font-semibold text-[var(--lp-muted)]">{{ planMoneda() }}</span>
                 <span class="lp-display text-5xl font-extrabold tracking-[-0.06em] text-[var(--lp-ink)]">
-                  ${{ config.plan.price }}
+                  ${{ price | number:'1.0-2' }}
                 </span>
               </div>
               <p class="mt-1 text-xs text-[var(--lp-muted)]">por {{ config.plan.period }}</p>

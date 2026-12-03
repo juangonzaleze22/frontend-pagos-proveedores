@@ -15,6 +15,7 @@ import { TagModule } from 'primeng/tag';
 import { ToastModule } from 'primeng/toast';
 import { TooltipModule } from 'primeng/tooltip';
 import { SubscriptionService } from '../../shared/services/subscription.service';
+import { LazyImage } from '../../shared/components/ui/lazy-image/lazy-image';
 import {
   VENEZUELAN_BANKS,
   VenezuelanBank,
@@ -46,7 +47,8 @@ import {
     PanelModule,
     TagModule,
     ToastModule,
-    TooltipModule
+    TooltipModule,
+    LazyImage
   ],
   providers: [MessageService],
   templateUrl: './subscriptions.html',
@@ -60,6 +62,8 @@ export class Subscriptions implements OnInit {
   payments = signal<SubscriptionPaymentsResponse | null>(null);
   loadingSubscriptions = signal(false);
   loadingPayments = signal(false);
+
+  activeTab = signal<'resumen' | 'comprobantes' | 'configuracion'>('resumen');
 
   search = '';
   estadoSuscripcion = '';
@@ -383,6 +387,18 @@ export class Subscriptions implements OnInit {
     this.loadPayments();
   }
 
+  openTab(tab: 'resumen' | 'comprobantes' | 'configuracion'): void {
+    this.activeTab.set(tab);
+  }
+
+  tabClass(tab: 'resumen' | 'comprobantes' | 'configuracion'): string {
+    const base =
+      'flex-1 sm:flex-none rounded-md px-4 py-2 text-sm font-medium transition-colors';
+    return this.activeTab() === tab
+      ? `${base} bg-white text-gray-900 shadow-sm dark:bg-slate-900 dark:text-slate-100`
+      : `${base} text-gray-600 hover:text-gray-900 dark:text-slate-400 dark:hover:text-slate-200`;
+  }
+
   approve(payment: SubscriptionPayment): void {
     if (!confirm(`¿Aprobar el pago de $${payment.monto.toFixed(2)} de ${payment.organizacionNombre || 'la organización'}?`)) {
       return;
@@ -456,6 +472,12 @@ export class Subscriptions implements OnInit {
       default:
         return 'secondary';
     }
+  }
+
+  /** Detecta si el comprobante es un PDF (no se puede previsualizar como imagen). */
+  isPdf(url: string | null | undefined): boolean {
+    if (!url) return false;
+    return url.split('?')[0].toLowerCase().endsWith('.pdf');
   }
 
   paymentSeverity(estado: string): 'success' | 'danger' | 'info' {
